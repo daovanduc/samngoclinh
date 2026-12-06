@@ -54,7 +54,6 @@ const section = path.startsWith('/products') ? 'products'
   </div>
 </header>
 <script>
-  const header = document.getElementById('header');
   const nav = document.getElementById('siteNav');
   const menuToggle = document.getElementById('siteMenuToggle') as HTMLButtonElement | null;
   const items = [...document.querySelectorAll<HTMLElement>('.site-nav__item[data-dropdown]')];
@@ -98,9 +97,4 @@ const section = path.startsWith('/products') ? 'products'
       menuToggle.focus();
     }
   });
-
-  let ticking = false;
-  const onScroll = () => { header?.classList.toggle('is-scrolled', window.scrollY > 24); ticking = false; };
-  window.addEventListener('scroll', () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
-  onScroll();
 </script>

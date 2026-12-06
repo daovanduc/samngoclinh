@@ -49,8 +49,7 @@ const shareImage = new URL(image, site).toString();
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/assets/css/product-storytelling.css" />
-    <noscript><style>[data-aos], img[loading="lazy"] { opacity: 1 !important; transform: none !important; }</style></noscript>
+    <script is:inline>if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');</script>
   </head>
   <body class:list={[hero ? 'has-hero' : 'no-hero']}>
     <div class="page-bg" aria-hidden="true"><img src="/assets/images/hero-background.jpg" alt="" /></div>
@@ -60,175 +59,24 @@ const shareImage = new URL(image, site).toString();
     <ContactButtons variant="bar" />
     <ContactDialog />
     <script>
-      document.documentElement.classList.add('js-enabled');
-
-      // The original CSS fades lazy images in once they carry .loaded.
-      document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => {
-        if (img.complete) img.classList.add('loaded');
-        else img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
-      });
-
-      // Reveal-on-scroll used by the original design ([data-aos]).
-      const animated = document.querySelectorAll<HTMLElement>('[data-aos]');
-      const reveal = (el: HTMLElement) => {
-        const delay = Number(el.dataset.aosDelay || 0);
-        window.setTimeout(() => el.classList.add('aos-animate'), delay);
-      };
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-        animated.forEach((el) => el.classList.add('aos-animate'));
-      } else {
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              reveal(entry.target as HTMLElement);
-              observer.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
-        animated.forEach((el) => observer.observe(el));
-      }
+      import '../scripts/motion';
     </script>
   </body>
 </html>
 <style is:global>
-  /* The original slide-in offsets push content past the viewport before it animates. */
-  main, .story-group { overflow-x: clip; }
-
-  /* Homepage pieces the original styled inline */
-  .story-heading { padding: 90px 20px 0; }
-  .product-story-title { text-transform: uppercase; }
-  .story-heading .section-intro { margin-bottom: 0; }
-  .story-group .product-story-section:first-of-type { padding-top: 40px; }
-  .recipes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 3rem; }
-  .recipe-card { text-align: center; }
-  .recipe-title { font-size: 1.3rem; margin-bottom: 1rem; font-weight: 400; letter-spacing: .02em; }
-  .recipe-description { color: var(--text-dark); font-weight: 300; line-height: 1.8; }
-  .scroll-indicator { text-decoration: none; }
-  .featured-products .product-meta { margin: 0 0 .5rem; color: var(--primary-gold-dark); font-size: .72rem; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; }
-
-  /* Hero call to action */
-  .hero-content { max-width: 780px; }
-  .hero-title { font-size: clamp(2.4rem, 4.6vw, 4rem); text-wrap: balance; }
-  .hero-subtitle { text-wrap: pretty; }
-  .hero-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 14px; margin-top: 2.25rem; }
-  .hero-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 14px 32px; border: 2px solid var(--primary-gold); font-size: .85rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; transition: var(--transition); }
-  .hero-btn--primary { background: var(--primary-gold); color: var(--primary-black); }
-  .hero-btn--primary:hover { background: var(--primary-gold-light); border-color: var(--primary-gold-light); }
-  .hero-btn--ghost { color: #fff; background: rgba(10, 10, 10, .25); }
-  .hero-btn--ghost:hover { background: rgba(201, 162, 39, .18); }
-
-  /* Call + Zalo */
+  /* Call + Zalo (ContactButtons): fixed bar on phones. */
   .contact-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .contact-action { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 12px 26px; font-size: .85rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; transition: var(--transition); }
-  .contact-action--call { background: var(--primary-green); border: 2px solid var(--primary-green); color: #fff; }
-  .contact-action--call:hover { background: var(--primary-green-dark); }
-  .contact-action--zalo { background: #fff; border: 2px solid #0068ff; color: #0068ff; }
+  .contact-action { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 12px 26px; border-radius: var(--radius-pill); font-size: .85rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; transition: background var(--dur-fast), color var(--dur-fast); }
+  .contact-action--call { background: var(--green-700); border: 2px solid var(--green-700); color: var(--card); }
+  .contact-action--call:hover { background: var(--green-600); }
+  .contact-action--zalo { background: var(--card); border: 2px solid #0068ff; color: #0068ff; }
   .contact-action--zalo:hover { background: #0068ff; color: #fff; }
   .zalo-mark { display: inline-grid; place-items: center; min-width: 34px; height: 22px; padding: 0 5px; border-radius: 6px; background: #0068ff; color: #fff; font-size: .62rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
   .contact-action--zalo:hover .zalo-mark { background: #fff; color: #0068ff; }
   .contact-actions--bar { display: none; }
   @media (max-width: 768px) {
-    .contact-actions--bar { position: fixed; z-index: 990; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: rgba(10, 10, 10, .96); border-top: 1px solid rgba(201, 162, 39, .4); box-shadow: 0 -6px 24px rgba(0, 0, 0, .25); }
-    .contact-actions--bar .contact-action { min-height: 46px; padding: 10px; font-size: .78rem; }
-    .contact-actions--bar .contact-action + .contact-action { margin-left: 8px; }
+    .contact-actions--bar { position: fixed; z-index: 990; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: rgba(16, 48, 31, .96); border-top: 1px solid rgba(212, 176, 106, .45); box-shadow: 0 -6px 24px rgba(0, 0, 0, .25); }
+    .contact-actions--bar .contact-action { min-height: 46px; padding: 10px; font-size: .78rem; border-radius: 12px; }
     body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-  }
-
-
-  /* ---- Pages beyond the original homepage (catalogue, product, news) ---- */
-  .page-shell > * { max-width: 1200px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
-  .page-shell section { padding: 0; overflow: visible; }
-  .breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 28px; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; color: var(--text-light); }
-  .breadcrumbs a { color: var(--primary-green); text-decoration: none; }
-  .breadcrumbs a:hover { color: var(--primary-gold-dark); }
-  .breadcrumbs span[aria-hidden] { color: var(--primary-gold); }
-  .page-heading { text-align: center; }
-  .page-heading .eyebrow, .product-category, .article-kicker { margin: 0 0 .75rem; color: var(--primary-gold-dark); font-size: .8rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
-  .page-intro { max-width: 720px; margin: -1.5rem auto 3rem; text-align: center; line-height: 1.8; font-weight: 300; }
-  .category-navigation { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 48px; }
-  .category-navigation a { padding: 10px 22px; border: 1px solid rgba(26, 77, 46, .25); border-radius: 999px; color: var(--primary-green); background: #fff; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; transition: var(--transition); }
-  .category-navigation a:hover, .category-navigation a.active { background: var(--primary-green); border-color: var(--primary-green); color: #fff; }
-
-  /* Product grid: 3 / 2 / 1 columns, cards reuse the original .product-card look. */
-  .product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
-  .product-grid .product-card { display: flex; flex-direction: column; }
-  .product-card-link { display: block; flex: 1; color: inherit; text-decoration: none; }
-  .product-card .product-meta { margin: 0 0 .5rem; color: var(--primary-gold-dark); font-size: .75rem; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; }
-  .product-card .product-name { margin-bottom: .5rem; }
-  .product-card .product-description { margin: 0; }
-  .card-action { display: block; margin: .75rem .75rem .25rem; padding: 12px 20px; border: 1px solid var(--primary-green); border-radius: 0; color: var(--primary-green); font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-align: center; text-transform: uppercase; text-decoration: none; transition: var(--transition); }
-  .card-action:hover { background: var(--primary-green); color: #fff; }
-
-  /* Product detail */
-  .product-detail { padding: clamp(24px, 4vw, 56px); border-radius: 24px; background: #fff; box-shadow: 0 8px 30px rgba(0, 0, 0, .06); border: 1px solid rgba(26, 77, 46, .08); }
-  .product-detail-hero { display: grid; grid-template-columns: minmax(260px, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(28px, 6vw, 72px); }
-  .product-detail-hero > img { width: 100%; max-height: 520px; object-fit: cover; border-radius: 20px; box-shadow: 0 25px 50px rgba(26, 77, 46, .18); }
-  .product-detail h1 { margin: 0 0 1rem; color: var(--primary-green); font-size: clamp(1.8rem, 3.6vw, 2.8rem); font-weight: 400; letter-spacing: .03em; line-height: 1.2; }
-  .product-size { margin: 0 0 1.5rem; color: var(--text-light); font-size: 1.05rem; }
-  .product-lead { margin: 0 0 2rem; line-height: 1.9; font-weight: 300; }
-  .page-shell .product-story-btn { opacity: 1; transform: none; }
-  .product-contact-note { margin: 0 0 1rem; color: var(--text-light); font-size: .95rem; }
-  .product-detail-copy { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid rgba(201, 162, 39, .3); }
-  .product-detail-copy h2 { margin: 0 0 1rem; color: var(--primary-green); font-size: 1.3rem; font-weight: 500; letter-spacing: .03em; }
-  .product-detail-text, .product-detail-copy ul { line-height: 1.9; font-weight: 300; white-space: pre-line; }
-  .product-detail-copy ul { white-space: normal; padding-left: 1.2rem; }
-  .product-detail-copy li + li { margin-top: .5rem; }
-  .related-products { margin-top: 90px; }
-
-  /* News */
-  .news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
-  .news-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: #fff; box-shadow: 0 8px 30px rgba(0, 0, 0, .08); border: 1px solid rgba(26, 77, 46, .1); transition: var(--transition); }
-  .news-card:hover { transform: translateY(-8px); box-shadow: 0 25px 50px rgba(26, 77, 46, .15); }
-  .news-card > img { width: 100%; height: 220px; object-fit: cover; }
-  .news-card-copy { display: flex; flex: 1; flex-direction: column; padding: 1.5rem; }
-  .news-card time, .article-date { color: var(--primary-gold-dark); font-size: .8rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
-  .news-card h2 { margin: .75rem 0; color: var(--primary-green); font-size: 1.2rem; font-weight: 600; line-height: 1.4; }
-  .news-card h2 a { text-decoration: none; }
-  .news-card p { margin: 0 0 1.25rem; line-height: 1.8; font-weight: 300; }
-  .news-card .card-action { margin: auto 0 0; }
-  .empty-state { text-align: center; font-weight: 300; }
-  .article-panel { max-width: 920px; padding: clamp(24px, 5vw, 64px); border-radius: 24px; background: #fff; box-shadow: 0 8px 30px rgba(0, 0, 0, .06); }
-  .article-header { text-align: center; margin-bottom: 2.5rem; }
-  .article-header h1 { margin: 0 0 1rem; color: var(--primary-green); font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 400; line-height: 1.25; }
-  .article-cover { display: block; width: 100%; max-height: 520px; margin: 0 auto 2.5rem; border-radius: 16px; object-fit: cover; }
-  .article-summary { margin: 0 0 2rem; font-size: 1.15rem; font-weight: 500; line-height: 1.8; color: var(--primary-green); }
-  .article-body { line-height: 1.95; font-weight: 300; font-size: 1.05rem; }
-  .article-body p { margin: 0 0 1.2em; white-space: pre-line; }
-  .article-back { margin-top: 2rem; }
-
-  @media (max-width: 992px) {
-    .product-grid, .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem; }
-  }
-  @media (max-width: 768px) {
-    .hero-actions { justify-content: center; }
-    .hero-btn { flex: 1 1 220px; }
-    /* Shorter homepage on phones: compact story blocks and two-up cards. */
-    .story-heading { padding-top: 56px; }
-    .story-group .product-story-beige, .story-group .product-story-white { padding: 28px 0; }
-    .story-group .product-story-image { height: 220px; min-height: 220px; padding: 10px; }
-    .story-group .product-story-image { background: var(--primary-green-dark); border-radius: 14px; }
-    .story-group .product-story-image .product-story-img { width: 100%; height: 100%; object-fit: contain; }
-    .story-group .product-story-content { padding: 1.25rem 1.25rem .5rem; }
-    .story-group .product-story-title { font-size: 1.45rem; margin-bottom: .5rem; }
-    .story-group .product-story-logo { margin-bottom: .75rem; }
-    .story-group .product-story-description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: .95rem; margin-bottom: 1.25rem; }
-    .featured-products, .recipes-section, .brand-values { padding: 56px 0; }
-    .featured-products .products-grid, .brand-values .values-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 4px; }
-    .featured-products .product-card { padding: 8px; border-radius: 14px; }
-    .featured-products .product-image { height: 150px; border-radius: 10px; }
-    .featured-products .product-info { padding: .75rem .25rem .25rem; }
-    .featured-products .product-name { font-size: .92rem; line-height: 1.35; margin-bottom: .35rem; }
-    .featured-products .product-description { font-size: .8rem; line-height: 1.5; }
-    .featured-products .product-meta { font-size: .62rem; letter-spacing: .1em; }
-    .brand-values .value-card { padding: 1.25rem .75rem; }
-    .brand-values .value-icon { font-size: 2rem; margin-bottom: .5rem; }
-    .brand-values .value-title { font-size: 1rem; }
-    .brand-values .value-description { font-size: .82rem; line-height: 1.55; }
-    .recipes-grid { gap: 1rem; }
-    .recipe-card { padding: 1.5rem 1.25rem; }
-    .product-grid, .news-grid { grid-template-columns: minmax(0, 1fr); }
-    .product-detail-hero { grid-template-columns: 1fr; }
-    .product-detail-hero > img { max-height: 360px; }
-    .page-shell .section-title { font-size: 1.9rem; }
   }
 </style>
