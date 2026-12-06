@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test';
-import { categoryTitle, homepageSections, productsInCategory, publishedProducts, sampleCategory, sampleProduct } from './published-content';
+import { categoryTitle, featuredProducts, homepageSections, productsInCategory, publishedProducts, sampleCategory, sampleProduct } from './published-content';
 
 const sectionTitle = (type: string) => homepageSections.find((section) => section.type === type)?.title;
-const firstProduct = publishedProducts[0];
+const firstProduct = featuredProducts[0];
 
 test('generated product listing shows the branded sections and representative products', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle(/Thảo Nguyên/);
   for (const section of homepageSections) await expect(page.getByRole('heading', { name: section.title, exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Sản phẩm', exact: true })).toHaveAttribute('href', '/products/');
-  if (sectionTitle('products')) await expect(page.locator('#products').getByRole('heading', { name: firstProduct.title, exact: true })).toBeVisible();
+  if (sectionTitle('featured')) await expect(page.locator('#products').getByRole('heading', { name: firstProduct.title, exact: true })).toBeVisible();
   for (const image of await page.getByRole('img').all()) {
     const source = await image.getAttribute('src');
     expect(source).toBeTruthy();
@@ -102,11 +102,10 @@ for (const viewport of [
   test(`catalog routes remain usable at ${viewport.name} width`, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto('/');
-    if (sectionTitle('products')) {
-      await expect(page.locator('#products .product-card')).toHaveCount(publishedProducts.length);
-      const columns = await page.locator('#products .products-grid').evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
-      // Phones show two compact cards per row on the homepage.
-      expect(columns).toBe(viewport.width <= 768 ? 2 : viewport.columns);
+    if (sectionTitle('featured')) {
+      await expect(page.locator('#products .v2-card')).toHaveCount(featuredProducts.length);
+      const columns = await page.locator('#products .v2-grid').evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
+      expect(columns).toBe(viewport.columns);
     }
     const contact = homepageSections.find((section) => section.type === 'contact');
     if (contact?.body) await expect(page.locator('#contact')).toContainText(contact.body.split('\n').at(-1)!.trim());

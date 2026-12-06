@@ -1,6 +1,6 @@
-// Contact details derived from the homepage "Store & contact" section, so the
+// Contact details derived from the homepage "Store & contact" section (src/data/pages/home.json), so the
 // footer, product pages, and the mobile contact bar follow one CMS field.
-import page from './pages/products.json';
+import page from './pages/home.json';
 
 const contact = page.sections.find((section) => section.type === 'contact');
 const lines = (contact?.body || '').split('\n').map((line) => line.trim()).filter(Boolean);

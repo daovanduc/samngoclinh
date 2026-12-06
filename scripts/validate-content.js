@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const supportedSections = new Set(['hero', 'categories', 'products', 'recipes', 'values', 'certificates', 'contact']);
+const supportedSections = new Set(['hero', 'categories', 'featured', 'recipes', 'values', 'certificates', 'contact']);
 const required = {
   categories: ['title', 'image', 'alt', 'order'],
   products: ['title', 'category', 'image', 'alt', 'summary', 'order'],
@@ -31,6 +31,7 @@ export function validateContent({ categories, products, articles, sections }) {
     }
   }
   const categorySlugs = new Set(categories.filter((record) => !record.archived).map((record) => record.slug));
+  const productSlugs = new Set(products.filter((record) => !record.archived).map((record) => record.slug));
   for (const product of products.filter((record) => !record.archived)) {
     if (nonblank(product.category) && !categorySlugs.has(product.category)) errors.push(`products/${product.slug}: unknown category "${product.category}"`);
   }
@@ -40,6 +41,25 @@ export function validateContent({ categories, products, articles, sections }) {
     if (!nonblank(section?.title)) errors.push(`${label}: required field "title" is missing`);
     if (['hero', 'contact'].includes(section?.type) && !nonblank(section.body)) errors.push(`${label}: required field "body" is missing`);
     if (section?.type === 'hero' && nonblank(section.cta_link) && !/^(\/|https:\/\/)/.test(section.cta_link)) errors.push(`${label}: button link must start with / or https://`);
+    if (section?.type === 'hero') {
+      if (!Array.isArray(section.slides) || section.slides.length === 0) errors.push(`${label}: add at least one hero slide`);
+      (section.slides ?? []).forEach((slide, slideIndex) => {
+        if (!nonblank(slide?.image)) errors.push(`${label}, slide ${slideIndex + 1}: required field "image" is missing`);
+        if (!nonblank(slide?.alt)) errors.push(`${label}, slide ${slideIndex + 1}: required field "alt" is missing`);
+      });
+    }
+    if (section?.type === 'categories') {
+      (section.categories ?? []).forEach((slug) => { if (!categorySlugs.has(slug)) errors.push(`${label}: unknown category "${slug}"`); });
+    }
+    if (section?.type === 'featured') {
+      (section.products ?? []).forEach((slug) => { if (!productSlugs.has(slug)) errors.push(`${label}: unknown product "${slug}"`); });
+    }
+    if (section?.type === 'certificates') {
+      (section.items ?? []).forEach((item, itemIndex) => {
+        if (!nonblank(item?.image)) errors.push(`${label}, certificate ${itemIndex + 1}: required field "image" is missing`);
+        if (!nonblank(item?.alt)) errors.push(`${label}, certificate ${itemIndex + 1}: required field "alt" is missing`);
+      });
+    }
     if (['recipes', 'values'].includes(section?.type)) {
       (section.items ?? []).forEach((item, itemIndex) => {
         if (!nonblank(item?.title)) errors.push(`${label}, item ${itemIndex + 1}: required field "title" is missing`);
@@ -63,7 +83,7 @@ export async function validateRepository(root = process.cwd()) {
     recordsIn(path.join(root, 'src/data/categories'), 'categories'),
     recordsIn(path.join(root, 'src/data/products'), 'products'),
     recordsIn(path.join(root, 'src/data/news'), 'articles'),
-    readFile(path.join(root, 'src/data/pages/products.json'), 'utf8').then(JSON.parse),
+    readFile(path.join(root, 'src/data/pages/home.json'), 'utf8').then(JSON.parse),
   ]);
   return validateContent({ categories, products, articles, sections: page.sections ?? [] });
 }
