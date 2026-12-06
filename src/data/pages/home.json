@@ -1,0 +1,54 @@
+{
+  "sections": [
+    {
+      "type": "hero",
+      "title": "Tinh hoa từ núi rừng Ngọc Linh",
+      "body": "Mỗi sản phẩm là câu chuyện về sự tinh khiết, được nuôi dưỡng bởi đất mẹ Ngọc Linh và chắt lọc qua thời gian.",
+      "cta_label": "Xem sản phẩm",
+      "cta_link": "/products/",
+      "slides": [
+        {
+          "image": "/assets/images/hero-background.jpg",
+          "alt": "Thảm rêu và tán lá dưới rừng già Ngọc Linh"
+        },
+        {
+          "image": "/assets/images/product2.jpg",
+          "alt": "Sâm Ngọc Linh ngâm mật ong bên hộp quà Thảo Nguyên"
+        },
+        {
+          "image": "/assets/images/product1.jpg",
+          "alt": "Bộ sưu tập bình sâm Ngọc Linh ngâm của Thảo Nguyên"
+        }
+      ]
+    },
+    {
+      "type": "categories",
+      "title": "Xem nhanh thông tin sản phẩm",
+      "categories": [
+        "sam-ngoc-linh",
+        "hong-dang-sam",
+        "lan-kim-tuyen"
+      ]
+    },
+    {
+      "type": "featured",
+      "title": "Sản phẩm nổi bật",
+      "products": [
+        "sam-ngoc-linh-ngam-mat-ong-500ml",
+        "sam-ngoc-linh-ngam-ruou-500ml",
+        "hong-dang-sam-ngam-mat-ong-500ml"
+      ]
+    },
+    {
+      "type": "certificates",
+      "title": "Chứng nhận và cam kết của Thảo Nguyên",
+      "body": "Hình ảnh chứng nhận đang được cập nhật.",
+      "items": []
+    },
+    {
+      "type": "contact",
+      "title": "Thông tin cửa hàng & liên hệ",
+      "body": "Thảo Nguyên – Sâm Ngọc Linh\nĐịa chỉ: Tầng 1, Tòa nhà The ZEI Plaza\nSố 08 Lê Đức Thọ, Nam Từ Liêm, Hà Nội\nHOTLINE: 0961 851 818"
+    }
+  ]
+}

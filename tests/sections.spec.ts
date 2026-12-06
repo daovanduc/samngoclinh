@@ -12,7 +12,7 @@ for (const viewport of [{ name: 'desktop', width: 1280 }, { name: 'tablet', widt
       await expect(section).toHaveAttribute('data-page-section', authored.type);
       await expect(section).toBeVisible();
       await expect(section.getByRole('heading', { name: authored.title, exact: true }).first()).toBeVisible();
-      if (authored.body && ['categories', 'products', 'recipes', 'values', 'certificates'].includes(authored.type)) {
+      if (authored.body && ['categories', 'featured', 'recipes', 'values', 'certificates'].includes(authored.type)) {
         await expect(section.locator('.section-description').first()).toHaveText(authored.body);
       }
     }

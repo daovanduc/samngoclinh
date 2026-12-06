@@ -8,7 +8,7 @@ import { join } from 'node:path';
 type Category = { slug: string; title: string; order: number; archived?: boolean };
 type Product = { slug: string; title: string; category: string; order: number; archived?: boolean };
 type Article = { slug: string; title: string; date: string; summary: string; order: number; archived?: boolean };
-type Section = { type: string; title: string; body?: string };
+type Section = { type: string; title: string; body?: string; products?: string[]; categories?: string[] };
 
 const dataDir = join(process.cwd(), 'src', 'data');
 
@@ -39,11 +39,17 @@ export const publishedArticles = records<Article>('news')
 
 export const publishedNewsCount = publishedArticles.length;
 
-const knownSections = new Set(['hero', 'categories', 'products', 'recipes', 'values', 'certificates', 'contact']);
+const knownSections = new Set(['hero', 'categories', 'featured', 'recipes', 'values', 'certificates', 'contact']);
 export const homepageSections: Section[] = (
-  JSON.parse(readFileSync(join(dataDir, 'pages', 'products.json'), 'utf8')).sections as Section[]
+  JSON.parse(readFileSync(join(dataDir, 'pages', 'home.json'), 'utf8')).sections as Section[]
 ).filter((section) => knownSections.has(section.type));
 
 // A category that has products, used to walk the category → product journey.
 export const sampleCategory = publishedCategories.find((category) => productsInCategory(category.slug).length > 0)!;
 export const sampleProduct = productsInCategory(sampleCategory.slug)[0];
+
+// Products shown in the homepage "featured" section (owner-picked, or the first three).
+const featuredSection = homepageSections.find((section) => section.type === 'featured');
+export const featuredProducts = featuredSection?.products?.length
+  ? featuredSection.products.map((slug) => publishedProducts.find((product) => product.slug === slug)).filter((product): product is Product => Boolean(product))
+  : publishedProducts.slice(0, 3);

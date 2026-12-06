@@ -102,12 +102,12 @@ collections:
       - { label: Cover image, name: image, widget: image, required: false }
       - { label: Display order, name: order, widget: number, value_type: int, min: 0, default: 0 }
       - { label: Archived, name: archived, widget: boolean, default: false, required: false }
-  - name: listing-page
-    label: Product listing page
+  - name: pages
+    label: Pages
     files:
-      - name: products-page
-        label: Product listing sections
-        file: src/data/pages/products.json
+      - name: home-page
+        label: Trang chủ (homepage)
+        file: src/data/pages/home.json
         preview_path: /
         fields:
           - label: Page sections
@@ -116,28 +116,65 @@ collections:
             label_singular: section
             summary: '{{fields.title}} · {{type}}'
             types:
-              - label: Hero
+              - label: Hero carousel
                 name: hero
                 widget: object
                 fields:
-                  - { label: Section title, name: title, widget: string }
+                  - { label: Heading, name: title, widget: string }
                   - { label: Supporting text, name: body, widget: text }
-                  - { label: Background image (optional), name: image, widget: image, required: false }
                   - { label: Button text, name: cta_label, widget: string, required: false, default: Xem sản phẩm }
                   - { label: Button link, name: cta_link, widget: string, required: false, default: /products/, hint: 'Đường dẫn trong site, ví dụ /products/ hoặc /products/categories/sam-ngoc-linh/' }
-              - label: Category cards
+                  - label: Slides
+                    name: slides
+                    widget: list
+                    min: 1
+                    summary: '{{fields.alt}}'
+                    hint: 'Dùng ảnh ngang, không có chữ in sẵn (tối thiểu 1600px).'
+                    fields:
+                      - { label: Image, name: image, widget: image }
+                      - { label: Image description, name: alt, widget: string }
+              - label: Quick category cards
                 name: categories
                 widget: object
                 fields:
-                  - { label: Section title, name: title, widget: string }
+                  - { label: Section title, name: title, widget: string, default: Xem nhanh thông tin sản phẩm }
                   - { label: Supporting text, name: body, widget: text, required: false }
-              - label: All products
-                name: products
+                  - { label: Categories, name: categories, widget: relation, collection: categories, search_fields: [title], value_field: '{{slug}}', display_fields: [title], multiple: true, required: false, hint: 'Để trống để hiện 3 danh mục đầu tiên.' }
+              - label: Featured products
+                name: featured
+                widget: object
+                fields:
+                  - { label: Section title, name: title, widget: string, default: Sản phẩm nổi bật }
+                  - { label: Supporting text, name: body, widget: text, required: false }
+                  - { label: Products (in display order), name: products, widget: relation, collection: products, search_fields: [title], value_field: '{{slug}}', display_fields: [title], multiple: true, required: false, hint: 'Để trống để hiện 3 sản phẩm đầu tiên.' }
+              - label: Certificates
+                name: certificates
                 widget: object
                 fields:
                   - { label: Section title, name: title, widget: string }
                   - { label: Supporting text, name: body, widget: text, required: false }
+                  - label: Certificates
+                    name: items
+                    widget: list
+                    required: false
+                    summary: '{{fields.caption}}'
+                    fields:
+                      - { label: Image, name: image, widget: image }
+                      - { label: Image description, name: alt, widget: string }
+                      - { label: Caption, name: caption, widget: string, required: false }
               - label: Recipes (Công thức)
+                name: recipes
+                widget: object
+                fields:
+                  - { label: Section title, name: title, widget: string }
+                  - { label: Supporting text, name: body, widget: text, required: false }
+                  - label: Brand values (Giá trị cốt lõi)
+                name: values
+                widget: object
+                fields:
+                  - { label: Section title, name: title, widget: string }
+                  - { label: Supporting text, name: body, widget: text, required: false }
+                  - label: Recipes (Công thức)
                 name: recipes
                 widget: object
                 fields:
@@ -164,16 +201,9 @@ collections:
                       - { label: Icon (emoji), name: icon, widget: string, required: false }
                       - { label: Title, name: title, widget: string }
                       - { label: Text, name: body, widget: text, required: false }
-              - label: Certificates
-                name: certificates
-                widget: object
-                fields:
-                  - { label: Section title, name: title, widget: string }
-                  - { label: Supporting text, name: body, widget: text, required: false }
               - label: Store & contact
                 name: contact
                 widget: object
                 fields:
                   - { label: Section title, name: title, widget: string }
                   - { label: Store and contact details, name: body, widget: text }
-

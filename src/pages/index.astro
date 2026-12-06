@@ -1,145 +1,183 @@
 ---
-// Homepage. Each CMS section renders with the markup and classes of the
-// original branded homepage (index.html) so product-storytelling.css applies.
+// v2 landing homepage (#29). Sections come from src/data/pages/home.json in
+// the owner's order: hero carousel, quick categories, featured products,
+// certificates, store contact (recipes / values remain available).
 import SiteLayout from '../layouts/SiteLayout.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { categories, certificates, products } from '../data/catalog';
-import page from '../data/pages/products.json';
+import ProductCard from '../components/ProductCard.astro';
+import { categories, products } from '../data/catalog';
+import page from '../data/pages/home.json';
 import { hotline } from '../data/contact';
 
+type Slide = { image: string; alt: string; caption?: string };
 type Item = { icon?: string; title: string; body?: string };
-type Section = { type: string; title: string; body?: string; image?: string; items?: Item[]; cta_label?: string; cta_link?: string };
+type Certificate = { image: string; alt: string; caption?: string };
+type Section = {
+  type: string; title: string; body?: string; cta_label?: string; cta_link?: string;
+  slides?: Slide[]; categories?: string[]; products?: string[]; items?: (Item & Certificate)[];
+};
 
-const known = new Set(['hero', 'categories', 'products', 'recipes', 'values', 'certificates', 'contact']);
+const known = new Set(['hero', 'categories', 'featured', 'certificates', 'recipes', 'values', 'contact']);
 const sections = (page.sections as Section[]).filter((section) => known.has(section.type));
-const hasContact = sections.some((section) => section.type === 'contact');
 const hero = sections.find((section) => section.type === 'hero');
+const hasContact = sections.some((section) => section.type === 'contact');
 const categoryTitle = (slug: string) => categories.find((category) => category.slug === slug)?.title;
-const delay = (index: number) => String(50 + (index % 3) * 50);
+const pick = <T extends { slug: string }>(all: T[], slugs: string[] = []) =>
+  slugs.map((slug) => all.find((item) => item.slug === slug)).filter((item): item is T => Boolean(item));
 ---
 <SiteLayout
   title="Thảo Nguyên - Sâm Ngọc Linh | Trang chủ"
   description={hero?.body || 'Sâm Ngọc Linh và dược liệu quý từ núi rừng Việt Nam.'}
-  hero={sections[0]?.type === 'hero'}
-  image={hero?.image || undefined}
+  image={hero?.slides?.[0]?.image}
   footer={!hasContact}
 >
-  <main>
-    {sections.map((section) => {
-      if (section.type === 'hero') return (
-        <section class="hero" id="hero" data-page-section="hero" style={section.image ? `background-image: url('${section.image}')` : undefined}>
-          <div class="hero-overlay"></div>
-          <div class="hero-content hero-content-right" data-aos="fade-scale">
-            <h1 class="hero-title">{section.title}</h1>
-            {section.body && <p class="hero-subtitle">{section.body}</p>}
-            <div class="hero-actions">
-              <a class="hero-btn hero-btn--primary" href={section.cta_link || '/products/'}>{section.cta_label || 'Xem sản phẩm'}</a>
-              <a class="hero-btn hero-btn--ghost" href={hotline.zalo} target="_blank" rel="noopener">Tư vấn qua Zalo</a>
+  <main class="home shell-container">
+    {sections.map((section, sectionIndex) => {
+      if (section.type === 'hero') {
+        const slides = section.slides?.length ? section.slides : [{ image: '/assets/images/hero-background.jpg', alt: '' }];
+        return (
+          <section class="home-hero" data-page-section="hero" aria-roledescription="carousel" aria-label={section.title} data-carousel>
+            <div class="home-hero__slides">
+              {slides.map((slide, index) => (
+                <figure class:list={['home-hero__slide', index === 0 && 'is-active']} aria-roledescription="slide" aria-label={`${index + 1} / ${slides.length}`} aria-hidden={index === 0 ? undefined : 'true'}>
+                  <img src={slide.image} alt={slide.alt} loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : undefined} width="1440" height="440" />
+                </figure>
+              ))}
             </div>
-          </div>
-          <a class="scroll-indicator" href="#about" aria-label="Cuộn xuống">
-            <span>Cuộn xuống</span>
-            <div class="scroll-arrow"></div>
-          </a>
-        </section>
-      );
+            <div class="home-hero__copy">
+              <h1 class="home-hero__title gold-text">{section.title}</h1>
+              {section.body && <p class="home-hero__text">{section.body}</p>}
+              <div class="home-hero__actions">
+                <a class="v2-btn v2-btn--gold" href={section.cta_link || '/products/'}>{section.cta_label || 'Xem sản phẩm'}</a>
+                <a class="v2-btn v2-btn--outline" href={hotline.zalo} target="_blank" rel="noopener">Tư vấn qua Zalo</a>
+              </div>
+            </div>
+            {slides.length > 1 && <>
+              <button class="home-hero__arrow home-hero__arrow--prev" type="button" aria-label="Ảnh trước" data-prev>‹</button>
+              <button class="home-hero__arrow home-hero__arrow--next" type="button" aria-label="Ảnh sau" data-next>›</button>
+              <div class="home-hero__dots" role="group" aria-label="Chọn ảnh">
+                {slides.map((_, index) => <button type="button" aria-label={`Ảnh ${index + 1}`} aria-current={index === 0 ? 'true' : 'false'} data-dot={index}></button>)}
+              </div>
+            </>}
+          </section>
+        );
+      }
 
-      if (section.type === 'categories') return (
-        <div class="story-group" id="about" data-page-section="categories">
-          <div class="story-heading product-story-beige">
-            <h2 class="section-title centered">{section.title}</h2>
-            {section.body && <p class="section-intro centered section-description">{section.body}</p>}
-          </div>
-          {categories.map((category, index) => {
-            const even = index % 2 === 0;
-            return (
-              <section
-                class:list={['product-story-section', even ? 'product-story-beige' : 'product-story-white']}
-                id={index === categories.length - 1 ? 'categories' : undefined}
-                data-aos={even ? 'fade-right' : 'fade-left'}
-                aria-labelledby={`category-${category.slug}`}
-              >
-                <div class:list={['product-story-container', !even && 'product-story-reverse']}>
-                  <div class="product-story-image" data-aos={even ? 'slide-left' : 'slide-right'} data-aos-delay="100">
-                    <img src={category.image} alt={category.alt} class="product-story-img" loading="lazy" />
-                  </div>
-                  <div class="product-story-content">
-                    <h3 class="product-story-title" id={`category-${category.slug}`}>{category.title}</h3>
-                    <div class="product-story-logo"><span class="logo-text">Thảo Nguyên - Sâm Ngọc Linh</span></div>
-                    {category.description && <p class="product-story-description">{category.description}</p>}
-                    <a href={`/products/categories/${category.slug}/`} class="product-story-btn" aria-label={`Khám phá ${category.title}`}>Khám phá &gt;&gt;</a>
-                  </div>
-                </div>
-              </section>
-            );
-          })}
-        </div>
-      );
-
-      if (section.type === 'products') return (
-        <section class="featured-products" id="products" data-page-section="products">
-          <div class="container">
-            <h2 class="section-title centered">{section.title}</h2>
-            {section.body && <p class="section-intro centered section-description">{section.body}</p>}
-            <div class="products-grid">
-              {products.map((product, index) => (
-                <article class="product-card" data-aos="slide-up" data-aos-delay={delay(index)}>
-                  <a class="product-card-link" href={`/products/${product.slug}/`} aria-label={product.title}>
-                    <div class="product-image"><img src={product.image} alt={product.alt} class="product-img" loading="lazy" /></div>
-                    <div class="product-info">
-                      <p class="product-meta">{categoryTitle(product.category)}</p>
-                      <h3 class="product-name">{product.title}</h3>
-                      <p class="product-description">{product.summary}</p>
-                    </div>
-                  </a>
+      if (section.type === 'categories') {
+        const picked = section.categories?.length ? pick(categories, section.categories) : categories.slice(0, 3);
+        return (
+          <section class="panel home-section" data-page-section="categories" aria-labelledby={`home-s${sectionIndex}`} data-reveal>
+            <h2 class="section-heading" id={`home-s${sectionIndex}`}>{section.title}</h2>
+            {section.body && <p class="section-description">{section.body}</p>}
+            <div class="v2-grid">
+              {picked.map((category) => (
+                <article class="quick-card">
+                  <img src={category.image} alt={category.alt} loading="lazy" width="120" height="120" />
+                  <h3 class="quick-card__title">{category.title}</h3>
+                  <a class="v2-btn quick-card__btn" href={`/products/categories/${category.slug}/`} aria-label={`Xem thêm ${category.title}`}>Xem thêm</a>
                 </article>
               ))}
-            </div>
-          </div>
-        </section>
-      );
-
-      if (section.type === 'recipes') return (
-        <section class="recipes-section" id="recipes" data-page-section="recipes">
-          <div class="container">
-            <h2 class="section-title centered">{section.title}</h2>
-            {section.body && <p class="section-intro centered section-description">{section.body}</p>}
-            <div class="recipes-grid">
-              {(section.items || []).map((item, index) => (
-                <div class="recipe-card" data-aos="slide-up" data-aos-delay={String((index + 1) * 100)}>
-                  <h3 class="recipe-title">{item.title}</h3>
-                  {item.body && <p class="recipe-description">{item.body}</p>}
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      );
-
-      if (section.type === 'values' || section.type === 'certificates') {
-        const items: Item[] = section.type === 'values'
-          ? section.items || []
-          : certificates.map((title) => ({ icon: '🏅', title }));
-        return (
-          <section class="brand-values" id={section.type} data-page-section={section.type}>
-            <div class="container">
-              <h2 class="section-title centered">{section.title}</h2>
-              {section.body && <p class="section-intro centered section-description">{section.body}</p>}
-              <div class="values-grid">
-                {items.map((item, index) => (
-                  <div class="value-card" data-aos={index % 2 ? 'slide-left' : 'slide-right'} data-aos-delay={String((index + 1) * 100)}>
-                    {item.icon && <div class="value-icon" aria-hidden="true">{item.icon}</div>}
-                    <h3 class="value-title">{item.title}</h3>
-                    {item.body && <p class="value-description">{item.body}</p>}
-                  </div>
-                ))}
-              </div>
             </div>
           </section>
         );
       }
 
+      if (section.type === 'featured') {
+        const picked = section.products?.length ? pick(products, section.products) : products.slice(0, 3);
+        return (
+          <section class="panel home-section" id="products" data-page-section="featured" aria-labelledby={`home-s${sectionIndex}`} data-reveal>
+            <h2 class="section-heading" id={`home-s${sectionIndex}`}>{section.title}</h2>
+            {section.body && <p class="section-description">{section.body}</p>}
+            <div class="v2-grid">
+              {picked.map((product) => <ProductCard product={product} meta={categoryTitle(product.category)} />)}
+            </div>
+            <p class="home-section__more"><a class="v2-btn v2-btn--outline" href="/products/">Xem tất cả sản phẩm</a></p>
+          </section>
+        );
+      }
+
+      if (section.type === 'certificates') {
+        const items = (section.items || []).filter((item) => item.image);
+        return (
+          <section class="panel home-section" id="certificates" data-page-section="certificates" aria-labelledby={`home-s${sectionIndex}`} data-reveal>
+            <h2 class="section-heading" id={`home-s${sectionIndex}`}>{section.title}</h2>
+            {section.body && <p class="section-description">{section.body}</p>}
+            {items.length > 0 && (
+              <div class="cert-carousel" data-scroller>
+                <ul class="cert-carousel__track" tabindex="0" aria-label="Danh sách chứng nhận, cuộn ngang">
+                  {items.map((item) => (
+                    <li class="cert-carousel__item">
+                      <figure><img src={item.image} alt={item.alt} loading="lazy" />{item.caption && <figcaption>{item.caption}</figcaption>}</figure>
+                    </li>
+                  ))}
+                </ul>
+                <button class="home-hero__arrow home-hero__arrow--prev" type="button" aria-label="Chứng nhận trước" data-scroll="-1">‹</button>
+                <button class="home-hero__arrow home-hero__arrow--next" type="button" aria-label="Chứng nhận sau" data-scroll="1">›</button>
+              </div>
+            )}
+          </section>
+        );
+      }
+
+      if (section.type === 'recipes' || section.type === 'values') return (
+        <section class="panel home-section" id={section.type} data-page-section={section.type} aria-labelledby={`home-s${sectionIndex}`} data-reveal>
+          <h2 class="section-heading" id={`home-s${sectionIndex}`}>{section.title}</h2>
+          {section.body && <p class="section-description">{section.body}</p>}
+          <div class="v2-grid">
+            {(section.items || []).map((item) => (
+              <div class="info-card">
+                {item.icon && <div class="info-card__icon" aria-hidden="true">{item.icon}</div>}
+                <h3 class="info-card__title">{item.title}</h3>
+                {item.body && <p class="info-card__text">{item.body}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+
       if (section.type === 'contact') return <SiteFooter asSection />;
     })}
   </main>
 </SiteLayout>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((carousel) => {
+    const slides = [...carousel.querySelectorAll<HTMLElement>('.home-hero__slide')];
+    const dots = [...carousel.querySelectorAll<HTMLElement>('[data-dot]')];
+    if (slides.length < 2) return;
+    let index = 0;
+    let timer: number | undefined;
+    const show = (next: number) => {
+      index = (next + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('is-active', i === index);
+        if (i === index) slide.removeAttribute('aria-hidden'); else slide.setAttribute('aria-hidden', 'true');
+      });
+      dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
+    };
+    const stop = () => window.clearInterval(timer);
+    const start = () => { stop(); if (!reduce.matches) timer = window.setInterval(() => show(index + 1), 6000); };
+    carousel.querySelector('[data-prev]')?.addEventListener('click', () => { show(index - 1); start(); });
+    carousel.querySelector('[data-next]')?.addEventListener('click', () => { show(index + 1); start(); });
+    dots.forEach((dot) => dot.addEventListener('click', () => { show(Number(dot.dataset.dot)); start(); }));
+    carousel.addEventListener('mouseenter', stop);
+    carousel.addEventListener('mouseleave', start);
+    carousel.addEventListener('focusin', stop);
+    carousel.addEventListener('focusout', start);
+    reduce.addEventListener('change', start);
+    start();
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-scroller]').forEach((scroller) => {
+    const track = scroller.querySelector<HTMLElement>('ul');
+    if (!track) return;
+    const move = (dir: number) => track.scrollBy({ left: dir * track.clientWidth * 0.8, behavior: reduce.matches ? 'auto' : 'smooth' });
+    scroller.querySelectorAll<HTMLElement>('[data-scroll]').forEach((button) => button.addEventListener('click', () => move(Number(button.dataset.scroll))));
+    track.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') { event.preventDefault(); move(1); }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); }
+    });
+  });
+</script>

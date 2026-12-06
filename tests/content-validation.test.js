@@ -6,7 +6,7 @@ const valid = {
   categories: [{ slug: 'herbs', title: 'Herbs', image: '/herbs.jpg', alt: 'Herbs', order: 1 }],
   products: [{ slug: 'tea-500ml', title: 'Tea', category: 'herbs', image: '/tea.jpg', alt: 'Tea', summary: '500 ml', order: 1 }],
   articles: [{ slug: 'story', title: 'Story', date: '2026-10-01', summary: 'Summary', body: 'Body', order: 1 }],
-  sections: [{ type: 'hero', title: 'Welcome', body: 'Hello' }],
+  sections: [{ type: 'hero', title: 'Welcome', body: 'Hello', slides: [{ image: '/hero.jpg', alt: 'Forest' }] }],
 };
 
 describe('content validation', () => {
@@ -25,6 +25,23 @@ describe('content validation', () => {
     const errors = validateContent({ ...valid, sections: [{ type: 'unknown', title: '' }] });
     assert.match(errors.join('\n'), /unsupported section type/);
     assert.match(errors.join('\n'), /section 1.*title/);
+  });
+  it('requires hero slides with images and alt text', () => {
+    const errors = validateContent({ ...valid, sections: [{ type: 'hero', title: 'Welcome', body: 'Hello', slides: [{ image: '/hero.jpg', alt: '' }] }] });
+    assert.match(errors.join('\n'), /slide 1.*alt/);
+    assert.match(validateContent({ ...valid, sections: [{ type: 'hero', title: 'Welcome', body: 'Hello' }] }).join('\n'), /at least one hero slide/);
+  });
+  it('checks homepage category, featured product, and certificate references', () => {
+    const sections = [
+      { type: 'categories', title: 'Xem nhanh', categories: ['herbs', 'missing-cat'] },
+      { type: 'featured', title: 'Nổi bật', products: ['tea-500ml', 'missing-product'] },
+      { type: 'certificates', title: 'Chứng nhận', items: [{ image: '/c.jpg', alt: '' }] },
+    ];
+    const errors = validateContent({ ...valid, sections }).join('\n');
+    assert.match(errors, /unknown category "missing-cat"/);
+    assert.match(errors, /unknown product "missing-product"/);
+    assert.match(errors, /certificate 1.*alt/);
+    assert.doesNotMatch(errors, /"herbs"|"tea-500ml"/);
   });
   it('accepts recipe and value cards and rejects untitled cards', () => {
     const items = [{ icon: '⭐', title: 'Chất lượng', body: 'Chọn lọc kỹ càng' }];
