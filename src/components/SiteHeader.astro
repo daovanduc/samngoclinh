@@ -1,0 +1,106 @@
+---
+// v2 site header (#27): logo left, navigation right. "Sản phẩm" and
+// "Nhật ký Ngọc Linh" are links with a separate disclosure button that
+// opens a dropdown (categories / newest articles). Below 992px the list
+// becomes a full-width panel opened by the menu button.
+import { categories } from '../data/catalog';
+import { articles } from '../data/news';
+
+const path = Astro.url.pathname;
+const newest = [...articles].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+const section = path.startsWith('/products') ? 'products'
+  : path.startsWith('/news') || path.startsWith('/nhat-ky') ? 'diary'
+  : path.startsWith('/gioi-thieu') ? 'about'
+  : '';
+---
+<header class="site-header" id="header">
+  <div class="shell-container site-header__inner">
+    <a class="site-brand" href="/" aria-label="Thảo Nguyên – Sâm Ngọc Linh, về trang chủ">
+      <img src="/assets/images/logo.png" alt="Logo Thảo Nguyên – Sâm Ngọc Linh" width="80" height="64" />
+    </a>
+    <button class="site-menu-toggle" id="siteMenuToggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="siteNavList">
+      <span class="site-menu-toggle__bars" aria-hidden="true"></span>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Điều hướng chính">
+      <ul class="site-nav__list" id="siteNavList">
+        <li class="site-nav__item">
+          <a class:list={['site-nav__link', section === 'about' && 'is-active']} href="/gioi-thieu/" aria-current={section === 'about' ? 'page' : undefined}>Giới thiệu</a>
+        </li>
+        <li class="site-nav__item" data-dropdown>
+          <a class:list={['site-nav__link', section === 'products' && 'is-active']} href="/products/">Sản phẩm</a>
+          <button class="site-nav__toggle" type="button" aria-expanded="false" aria-controls="nav-products" aria-label="Danh mục sản phẩm">
+            <span class="site-nav__chev" aria-hidden="true"></span>
+          </button>
+          <ul class="site-nav__dropdown" id="nav-products">
+            <li><a class="site-nav__all" href="/products/">Tất cả sản phẩm</a></li>
+            {categories.map((category) => <li><a href={`/products/categories/${category.slug}/`}>{category.title}</a></li>)}
+          </ul>
+        </li>
+        <li class="site-nav__item" data-dropdown>
+          <a class:list={['site-nav__link', section === 'diary' && 'is-active']} href="/news/">Nhật ký Ngọc Linh</a>
+          <button class="site-nav__toggle" type="button" aria-expanded="false" aria-controls="nav-diary" aria-label="Bài viết mới trong Nhật ký Ngọc Linh">
+            <span class="site-nav__chev" aria-hidden="true"></span>
+          </button>
+          <ul class="site-nav__dropdown" id="nav-diary">
+            {newest.map((article) => <li><a href={`/news/${article.slug}/`}>{article.title}</a></li>)}
+            <li><a class="site-nav__all" href="/news/">Xem tất cả</a></li>
+          </ul>
+        </li>
+        <li class="site-nav__item">
+          <a class="site-nav__link" href="#contact">Liên hệ</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<script>
+  const header = document.getElementById('header');
+  const nav = document.getElementById('siteNav');
+  const menuToggle = document.getElementById('siteMenuToggle') as HTMLButtonElement | null;
+  const items = [...document.querySelectorAll<HTMLElement>('.site-nav__item[data-dropdown]')];
+
+  const setItem = (item: HTMLElement, open: boolean) => {
+    item.classList.toggle('is-open', open);
+    item.querySelector('.site-nav__toggle')?.setAttribute('aria-expanded', String(open));
+  };
+  const closeDropdowns = (except?: HTMLElement) => items.forEach((item) => item !== except && setItem(item, false));
+  const setMenu = (open: boolean) => {
+    nav?.classList.toggle('is-open', open);
+    menuToggle?.setAttribute('aria-expanded', String(open));
+    menuToggle?.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+    if (!open) closeDropdowns();
+  };
+
+  items.forEach((item) => {
+    item.querySelector('.site-nav__toggle')?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const open = !item.classList.contains('is-open');
+      closeDropdowns(item);
+      setItem(item, open);
+    });
+  });
+  menuToggle?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    setMenu(menuToggle.getAttribute('aria-expanded') !== 'true');
+  });
+  nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('click', (event) => {
+    if (!(event.target as Element).closest('.site-nav, #siteMenuToggle')) setMenu(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const open = items.find((item) => item.classList.contains('is-open'));
+    if (open) {
+      setItem(open, false);
+      (open.querySelector('.site-nav__toggle') as HTMLElement | null)?.focus();
+    } else if (menuToggle?.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      menuToggle.focus();
+    }
+  });
+
+  let ticking = false;
+  const onScroll = () => { header?.classList.toggle('is-scrolled', window.scrollY > 24); ticking = false; };
+  window.addEventListener('scroll', () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
+  onScroll();
+</script>

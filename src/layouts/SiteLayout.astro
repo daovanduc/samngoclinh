@@ -1,10 +1,11 @@
 ---
-// Shared shell that reproduces the original branded homepage (index.html):
-// fixed dark-green header with the logo centred between two link groups,
-// gold accents, and the dark footer. Visual rules live in
-// /assets/css/product-storytelling.css (copied from the original site);
-// the styles below only cover pages the original design did not have.
+// Shared v2 shell (#27): fixed forest background, SiteHeader, SiteFooter.
+// Shell styles and design tokens live in src/styles/v2.css. Page bodies that
+// still use classes from /assets/css/product-storytelling.css are restyled by
+// later v2 issues (#28–#33).
 import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import '../styles/v2.css';
 import ContactButtons from '../components/ContactButtons.astro';
 
 interface Props { title?: string; description?: string; hero?: boolean; footer?: boolean; image?: string; type?: 'website' | 'article' | 'product' }
@@ -22,15 +23,6 @@ const site = Astro.site ?? new URL('https://samngoclinh.pages.dev');
 const canonical = new URL(Astro.url.pathname, site).toString();
 const shareImage = new URL(image, site).toString();
 
-const leftLinks = [
-  { href: '/#about', label: 'Giới thiệu' },
-  { href: '/products/', label: 'Sản phẩm' },
-];
-const rightLinks = [
-  { href: '/news/', label: 'Tin tức' },
-  { href: '/#recipes', label: 'Công thức' },
-  { href: '/#contact', label: 'Liên hệ' },
-];
 ---
 <!doctype html>
 <html lang="vi">
@@ -38,7 +30,7 @@ const rightLinks = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0d2818" />
+    <meta name="theme-color" content="#10301f" />
     <title>{title}</title>
     <link rel="canonical" href={canonical} />
     <meta property="og:site_name" content="Thảo Nguyên – Sâm Ngọc Linh" />
@@ -55,65 +47,18 @@ const rightLinks = [
     <link rel="icon" href="/assets/images/logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/assets/css/product-storytelling.css" />
     <noscript><style>[data-aos], img[loading="lazy"] { opacity: 1 !important; transform: none !important; }</style></noscript>
   </head>
   <body class:list={[hero ? 'has-hero' : 'no-hero']}>
-    <header class:list={['header-area', 'header-sticky', !hero && 'scrolled']} id="header">
-      <div class="container">
-        <nav class="header-content" aria-label="Điều hướng chính">
-          <div class="nav nav-left">
-            <ul class="nav-list">{leftLinks.map((link) => <li><a href={link.href} class="nav-link">{link.label}</a></li>)}</ul>
-          </div>
-          <div class="logo">
-            <a href="/" aria-label="Thảo Nguyên – về trang chủ">
-              <img src="/assets/images/logo.png" alt="Logo Sâm Ngọc Linh - Thảo Nguyên" />
-            </a>
-          </div>
-          <div class="nav nav-right">
-            <ul class="nav-list">{rightLinks.map((link) => <li><a href={link.href} class="nav-link">{link.label}</a></li>)}</ul>
-          </div>
-          <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="mobile-navigation">
-            <span></span><span></span><span></span>
-          </button>
-          <div class="mobile-nav-container" id="mobile-navigation">
-            <ul class="nav-list">{[...leftLinks, ...rightLinks].map((link) => <li><a href={link.href} class="nav-link">{link.label}</a></li>)}</ul>
-          </div>
-        </nav>
-      </div>
-    </header>
+    <div class="page-bg" aria-hidden="true"><img src="/assets/images/hero-background.jpg" alt="" /></div>
+    <SiteHeader />
     <slot />
     {footer && <SiteFooter />}
     <ContactButtons variant="bar" />
     <script>
       document.documentElement.classList.add('js-enabled');
-
-      // Header turns solid once the hero scrolls away (pages without a hero start solid).
-      const header = document.getElementById('header');
-      if (header && document.body.classList.contains('has-hero')) {
-        const update = () => header.classList.toggle('scrolled', window.scrollY > 80);
-        update();
-        window.addEventListener('scroll', update, { passive: true });
-      }
-
-      // Accessible mobile menu.
-      const toggle = document.getElementById('mobileMenuToggle') as HTMLButtonElement | null;
-      const menu = document.getElementById('mobile-navigation');
-      const setOpen = (open: boolean) => {
-        toggle?.setAttribute('aria-expanded', String(open));
-        toggle?.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
-        toggle?.classList.toggle('active', open);
-        menu?.classList.toggle('active', open);
-      };
-      toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
-      menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
-      document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
-          setOpen(false);
-          toggle.focus();
-        }
-      });
 
       // The original CSS fades lazy images in once they carry .loaded.
       document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => {
@@ -144,26 +89,8 @@ const rightLinks = [
   </body>
 </html>
 <style is:global>
-  body { font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif; color: var(--text-dark); background: #fff; }
-  a { color: inherit; }
-  :focus-visible { outline: 3px solid var(--primary-gold); outline-offset: 3px; }
   /* The original slide-in offsets push content past the viewport before it animates. */
   main, .story-group { overflow-x: clip; }
-  @media (min-width: 769px) and (max-width: 1100px) {
-    .header-area .container { padding: 0 20px; }
-    .header-content { gap: 1.25rem; }
-    .header-content .nav-list { gap: 1.1rem; }
-    .header-content .nav-link { font-size: .75rem; letter-spacing: .06em; white-space: nowrap; }
-    .logo::before, .logo::after { display: none; }
-  }
-  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-
-  /* Header: the original used a <div> toggle and a JS-built mobile list. */
-  button.mobile-menu-toggle { appearance: none; font: inherit; color: inherit; }
-  .mobile-nav-container { visibility: hidden; }
-  .mobile-nav-container.active { visibility: visible; }
-  @media (min-width: 769px) { .mobile-nav-container { display: none; } }
-  .logo a { display: block; line-height: 0; }
 
   /* Homepage pieces the original styled inline */
   .story-heading { padding: 90px 20px 0; }
@@ -176,7 +103,6 @@ const rightLinks = [
   .recipe-description { color: var(--text-dark); font-weight: 300; line-height: 1.8; }
   .scroll-indicator { text-decoration: none; }
   .featured-products .product-meta { margin: 0 0 .5rem; color: var(--primary-gold-dark); font-size: .72rem; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; }
-  .no-hero main:not(.page-shell) { padding-top: 90px; }
 
   /* Hero call to action */
   .hero-content { max-width: 780px; }
@@ -206,13 +132,8 @@ const rightLinks = [
     body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   }
 
-  /* Footer additions */
-  .footer .footer-title { font-size: 1.1rem; }
-  .footer-contact-lines .footer-text { margin-bottom: .35rem; }
-  .footer-call { display: inline-block; margin-top: .75rem; text-decoration: none; }
 
   /* ---- Pages beyond the original homepage (catalogue, product, news) ---- */
-  .page-shell { padding: 140px 0 90px; background: linear-gradient(180deg, #f5f0e6 0%, #fafafa 340px, #fafafa 100%); min-height: 70vh; }
   .page-shell > * { max-width: 1200px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
   .page-shell section { padding: 0; overflow: visible; }
   .breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 28px; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; color: var(--text-light); }
@@ -303,7 +224,6 @@ const rightLinks = [
     .brand-values .value-description { font-size: .82rem; line-height: 1.55; }
     .recipes-grid { gap: 1rem; }
     .recipe-card { padding: 1.5rem 1.25rem; }
-    .page-shell { padding-top: 110px; }
     .product-grid, .news-grid { grid-template-columns: minmax(0, 1fr); }
     .product-detail-hero { grid-template-columns: 1fr; }
     .product-detail-hero > img { max-height: 360px; }

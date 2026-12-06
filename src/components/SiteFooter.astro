@@ -1,35 +1,32 @@
 ---
-// The branded dark footer from the original homepage. Its contact copy comes
-// from the homepage "Store & contact" section so the CMS edits it in one place.
+// v2 store information footer (#27): glass panel with the store contact lines
+// (from the homepage "Store & contact" CMS section), hotline, and logo.
 import { contactLines, contactTitle, hotline } from '../data/contact';
 
 interface Props { asSection?: boolean }
 const { asSection = false } = Astro.props;
+const phonePattern = /\d[\d .]{7,}\d/;
 ---
-<footer class="footer" id="contact" data-page-section={asSection ? 'contact' : undefined} aria-labelledby="footer-contact-title">
-  <div class="container">
-    <div class="footer-content">
-      <div class="footer-section">
-        <h2 class="footer-title" id="footer-contact-title">{contactTitle}</h2>
-        <div class="footer-contact-lines">
-          {contactLines.map((line) => <p class="footer-text">{line}</p>)}
+<footer class="site-footer" id="contact" data-page-section={asSection ? 'contact' : undefined} aria-labelledby="footer-contact-title">
+  <div class="shell-container">
+    <div class="panel site-footer__panel">
+      <div>
+        <h2 class="site-footer__title" id="footer-contact-title">{contactTitle}</h2>
+        <div class="site-footer__lines">
+          {contactLines.map((line) => phonePattern.test(line)
+            ? <p>{line.replace(phonePattern, '').trim()} <a class="site-footer__hotline" href={hotline.tel}>{hotline.display}</a></p>
+            : <p>{line}</p>)}
+          {!contactLines.some((line) => phonePattern.test(line)) && (
+            <p>Hotline: <a class="site-footer__hotline" href={hotline.tel}>{hotline.display}</a></p>
+          )}
+        </div>
+        <div class="site-footer__links">
+          <a href={hotline.zalo} target="_blank" rel="noopener">Chat Zalo</a>
+          <a href="https://www.facebook.com/thaonguyensamngoclinh" target="_blank" rel="noopener">Facebook</a>
         </div>
       </div>
-      <div class="footer-section">
-        <h2 class="footer-title">Theo dõi chúng tôi</h2>
-        <div class="social-links">
-          <a href="https://www.facebook.com/thaonguyensamngoclinh" target="_blank" rel="noopener" class="social-link">Facebook</a>
-          <a href={hotline.zalo} target="_blank" rel="noopener" class="social-link">Zalo</a>
-        </div>
-      </div>
-      <div class="footer-section">
-        <h2 class="footer-title">Tư vấn &amp; đặt hàng</h2>
-        <p class="footer-text">Gọi hoặc nhắn Zalo cho Thảo Nguyên để được tư vấn sản phẩm phù hợp.</p>
-        <a class="btn btn-secondary footer-call" href={hotline.tel}>Gọi {hotline.display}</a>
-      </div>
+      <img class="site-footer__logo" src="/assets/images/logo.png" alt="Thảo Nguyên – Sâm Ngọc Linh" width="260" height="208" loading="lazy" />
     </div>
-    <div class="footer-bottom">
-      <p>&copy; Thảo Nguyên - Sâm Ngọc Linh. All rights reserved.</p>
-    </div>
+    <p class="site-footer__copy">&copy; Thảo Nguyên – Sâm Ngọc Linh</p>
   </div>
 </footer>
