@@ -68,6 +68,7 @@ collections:
       - { label: Product image, name: image, widget: image }
       - { label: Image description, name: alt, widget: string }
       - { label: Package size or card summary, name: summary, widget: string }
+      - { label: Publication date, name: date, widget: datetime, time_format: false, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", hint: 'Dùng cho sắp xếp "Mới nhất".' }
       - { label: Description, name: description, widget: text, required: false }
       - { label: Product information, name: product_info, widget: markdown, required: false }
       - { label: Benefits, name: benefits, widget: list, required: false }
@@ -207,3 +208,27 @@ collections:
                 fields:
                   - { label: Section title, name: title, widget: string }
                   - { label: Store and contact details, name: body, widget: text }
+      - name: products-page
+        label: Trang Sản phẩm (/products)
+        file: src/data/pages/products.json
+        preview_path: /products/
+        fields:
+          - label: Page sections
+            name: sections
+            widget: list
+            label_singular: section
+            summary: '{{fields.title}} · {{type}}'
+            types:
+              - label: All products
+                name: catalog
+                widget: object
+                fields:
+                  - { label: Page title, name: title, widget: string, default: Tất cả sản phẩm }
+                  - { label: Supporting text, name: body, widget: text, required: false }
+              - label: Best sellers
+                name: bestsellers
+                widget: object
+                fields:
+                  - { label: Section title, name: title, widget: string, default: Sản phẩm bán chạy }
+                  - { label: Supporting text, name: body, widget: text, required: false }
+                  - { label: Products (in display order), name: products, widget: relation, collection: products, search_fields: [title], value_field: '{{slug}}', display_fields: [title], multiple: true }

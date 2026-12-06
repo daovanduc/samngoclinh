@@ -1,71 +1,17 @@
 {
   "sections": [
     {
-      "type": "hero",
-      "title": "Tinh hoa từ núi rừng Ngọc Linh",
-      "body": "Mỗi sản phẩm là câu chuyện về sự tinh khiết, được nuôi dưỡng bởi đất mẹ Ngọc Linh và chắt lọc qua thời gian.",
-      "cta_label": "Xem sản phẩm",
-      "cta_link": "/products/"
+      "type": "catalog",
+      "title": "Tất cả sản phẩm"
     },
     {
-      "type": "categories",
-      "title": "Danh mục sản phẩm",
-      "body": "Khám phá những sản vật từ núi rừng Ngọc Linh."
-    },
-    {
-      "type": "products",
-      "title": "Sản phẩm nổi bật",
-      "body": "Chọn một sản phẩm để xem thông tin chi tiết."
-    },
-    {
-      "type": "recipes",
-      "title": "Công thức",
-      "body": "Khám phá những cách thưởng thức sản phẩm của chúng tôi, từ những công thức truyền thống đến những cách pha chế hiện đại, mỗi cách đều mang lại một trải nghiệm độc đáo.",
-      "items": [
-        {
-          "title": "Công thức truyền thống",
-          "body": "Các cách sử dụng đã được truyền qua nhiều thế hệ, giữ nguyên hương vị và giá trị của dược liệu."
-        },
-        {
-          "title": "Công thức hiện đại",
-          "body": "Những cách pha chế mới, kết hợp với các nguyên liệu hiện đại để tạo nên trải nghiệm độc đáo."
-        },
-        {
-          "title": "Lối sống lành mạnh",
-          "body": "Cách tích hợp sản phẩm vào cuộc sống hàng ngày một cách tự nhiên và bền vững."
-        }
+      "type": "bestsellers",
+      "title": "Sản phẩm bán chạy",
+      "products": [
+        "sam-ngoc-linh-ngam-mat-ong-500ml",
+        "sam-ngoc-linh-ngam-ruou-500ml",
+        "set-qua-sam-ngoc-linh-cao-cap"
       ]
-    },
-    {
-      "type": "values",
-      "title": "Giá trị cốt lõi",
-      "items": [
-        {
-          "icon": "⭐",
-          "title": "Chất lượng",
-          "body": "Mỗi sản phẩm đều được chọn lọc kỹ càng, đảm bảo tiêu chuẩn chất lượng cao nhất"
-        },
-        {
-          "icon": "🌿",
-          "title": "Tự nhiên",
-          "body": "Trồng và thu hoạch hoàn toàn tự nhiên, không can thiệp hóa chất"
-        },
-        {
-          "icon": "🏆",
-          "title": "Được chứng nhận",
-          "body": "Giấy kiểm định từ các tổ chức uy tín, đảm bảo an toàn và chất lượng"
-        },
-        {
-          "icon": "❤️",
-          "title": "Nguồn gốc",
-          "body": "Dược liệu tinh tuyển từ vùng núi Ngọc Linh, nơi thiên nhiên còn nguyên vẹn"
-        }
-      ]
-    },
-    {
-      "type": "contact",
-      "title": "Thông tin cửa hàng & liên hệ",
-      "body": "Thảo Nguyên – Sâm Ngọc Linh\nĐịa chỉ: Tầng 1, Tòa nhà The ZEI Plaza\nSố 08 Lê Đức Thọ, Nam Từ Liêm, Hà Nội\nHOTLINE: 0961 851 818"
     }
   ]
 }

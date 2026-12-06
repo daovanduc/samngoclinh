@@ -1,25 +1,28 @@
 ---
+// All products (#30): catalog listing plus owner-picked best sellers from
+// src/data/pages/products.json.
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import CatalogListing from '../../components/CatalogListing.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import { categories, products } from '../../data/catalog';
+import page from '../../data/pages/products.json';
+
+type Section = { type: string; title: string; body?: string; products?: string[] };
+const sections = page.sections as Section[];
+const catalog = sections.find((section) => section.type === 'catalog');
+const bestsellers = sections.find((section) => section.type === 'bestsellers');
+const picked = (bestsellers?.products ?? []).map((slug) => products.find((product) => product.slug === slug)).filter((product): product is (typeof products)[number] => Boolean(product));
 const categoryTitle = (slug: string) => categories.find((category) => category.slug === slug)?.title;
 ---
 <SiteLayout title="Tất cả sản phẩm | Thảo Nguyên" description="Danh mục sản phẩm Thảo Nguyên – Sâm Ngọc Linh.">
-  <main class="page-shell catalog-page">
-    <nav class="breadcrumbs" aria-label="Đường dẫn">
-      <a href="/">Trang chủ</a><span aria-hidden="true">›</span><span>Sản phẩm</span>
-    </nav>
-    <header class="page-heading">
-      <p class="eyebrow">Thảo Nguyên - Sâm Ngọc Linh</p>
-      <h1 class="section-title centered" id="all-products-title">Tất cả sản phẩm</h1>
-    </header>
-    <nav class="category-navigation" aria-label="Danh mục sản phẩm">
-      {categories.map((category) => <a href={`/products/categories/${category.slug}/`}>{category.title}</a>)}
-    </nav>
-    <section aria-labelledby="all-products-title">
-      <div class="v2-grid">
-        {products.map((product) => <ProductCard product={product} meta={categoryTitle(product.category)} />)}
-      </div>
-    </section>
+  <main class="shell-container catalog-page-v2">
+    <CatalogListing current="all" title={catalog?.title || 'Tất cả sản phẩm'} description={catalog?.body} items={products} />
+    {bestsellers && picked.length > 0 && (
+      <section class="panel catalog__bestsellers" id="bestsellers" aria-labelledby="bestsellers-title" data-reveal>
+        <h2 class="section-heading section-heading--center" id="bestsellers-title">{bestsellers.title}</h2>
+        {bestsellers.body && <p class="section-description">{bestsellers.body}</p>}
+        <div class="v2-grid">{picked.map((product) => <ProductCard product={product} meta={categoryTitle(product.category)} badge="Bán chạy" />)}</div>
+      </section>
+    )}
   </main>
 </SiteLayout>

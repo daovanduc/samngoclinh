@@ -5,7 +5,7 @@ import { publishedProducts, sampleProduct } from './published-content';
 
 test('card image and name link to the product; LIÊN HỆ is a separate button', async ({ page }) => {
   await page.goto('/products/');
-  const card = page.locator('.v2-card').first();
+  const card = page.locator('#catalogGrid .v2-card').first();
   const slug = await card.getAttribute('data-product');
   await expect(card.locator('.v2-card__media')).toHaveAttribute('href', `/products/${slug}/`);
   await expect(card.locator('.v2-card__link')).toHaveAttribute('href', `/products/${slug}/`);
@@ -19,7 +19,7 @@ test('card image and name link to the product; LIÊN HỆ is a separate button',
 test('LIÊN HỆ opens the dialog for that product, Esc closes it and focus returns', async ({ page }) => {
   await page.goto('/products/');
   const product = publishedProducts[0];
-  const card = page.locator(`.v2-card[data-product="${product.slug}"]`);
+  const card = page.locator(`#catalogGrid .v2-card[data-product="${product.slug}"]`);
   const cta = card.getByRole('button', { name: /^Liên hệ/ });
   await cta.click();
   const dialog = page.getByRole('dialog', { name: 'Liên hệ tư vấn' });

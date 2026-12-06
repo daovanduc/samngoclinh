@@ -13,7 +13,9 @@ type ProductRecord = {
   image: string;
   alt: string;
   summary: string;
+  date: string;
   description?: string;
+  related?: string[];
   product_info?: string;
   benefits?: string[];
   recommended_users?: string;

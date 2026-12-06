@@ -56,7 +56,7 @@ test('catalog cards lead to generated all-products, category, and product pages'
 
   await page.goto('/products/');
   await expect(page.getByRole('heading', { name: 'Tất cả sản phẩm' })).toBeVisible();
-  const productLinks = await page.locator('.v2-card__link').evaluateAll((links) =>
+  const productLinks = await page.locator('#catalogGrid .v2-card__link').evaluateAll((links) =>
     links.map((link) => (link as HTMLAnchorElement).getAttribute('href')),
   );
   expect(productLinks).toHaveLength(publishedProducts.length);
@@ -69,7 +69,7 @@ test('catalog cards lead to generated all-products, category, and product pages'
 
 test('each product detail page offers contact and working related product links', async ({ page }) => {
   await page.goto('/products/');
-  const productHrefs = await page.locator('.v2-card__link').evaluateAll((links) =>
+  const productHrefs = await page.locator('#catalogGrid .v2-card__link').evaluateAll((links) =>
     links.map((link) => (link as HTMLAnchorElement).getAttribute('href')!),
   );
 
