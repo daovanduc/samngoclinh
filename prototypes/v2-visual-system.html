@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prototype – Thảo Nguyên v2 visual system & motion (#24, #25)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet" />
+<!--
+  Browser-only prototype for wayfinder tickets #24 (visual system + mobile)
+  and #25 (motion). No CMS, no build step. Images come from public/assets.
+  Screens: Trang chủ · Sản phẩm · Chi tiết · Nhật ký (switch in the dev bar).
+-->
+<style>
+/* ===================== 1. TOKENS (#24) ===================== */
+:root {
+  /* colour */
+  --green-900: #0f3320;   /* deepest – overlays, footer text bg */
+  --green-800: #174a2e;   /* header */
+  --green-700: #1d5b38;   /* buttons, solid panels */
+  --green-600: #256b43;   /* hover */
+  --panel: rgba(23, 74, 46, .86);      /* translucent section panel */
+  --panel-strong: rgba(15, 51, 32, .92);
+  --gold-500: #d4af37;
+  --gold-400: #e6c65c;
+  --gold-700: #9c7a1c;    /* gold that passes on white */
+  --gold-grad: linear-gradient(100deg, #b8892a 0%, #f3d77a 45%, #c9a227 60%, #f7e3a1 80%, #b8892a 100%);
+  --white: #fff;
+  --ink: #17301f;         /* text on white cards */
+  --ink-soft: #4a5d50;
+  --line: rgba(255,255,255,.28);
+
+  /* type */
+  --font: 'Montserrat', system-ui, sans-serif;
+  --font-script: 'Playfair Display', Georgia, serif;
+  --fs-xs: .8125rem;
+  --fs-sm: .9375rem;
+  --fs-md: 1rem;
+  --fs-lg: clamp(1.125rem, 1rem + .5vw, 1.375rem);
+  --fs-xl: clamp(1.375rem, 1.1rem + 1.2vw, 2rem);
+  --fs-2xl: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+
+  /* shape & space */
+  --radius-card: 20px;
+  --radius-panel: 28px;
+  --radius-pill: 999px;
+  --space: clamp(16px, 2.5vw, 32px);
+  --container: 1200px;
+  --shadow-card: 0 10px 30px rgba(0,0,0,.18);
+  --shadow-card-hover: 0 18px 40px rgba(0,0,0,.28), 0 0 0 1px rgba(212,175,55,.55), 0 0 28px rgba(212,175,55,.25);
+
+  /* ===================== MOTION TOKENS (#25) ===================== */
+  --ease-out: cubic-bezier(.22,.61,.36,1);
+  --ease-soft: cubic-bezier(.4,0,.2,1);
+  --dur-fast: 180ms;   /* hover, focus */
+  --dur-base: 320ms;   /* menus, dialogs */
+  --dur-slow: 700ms;   /* reveals, slides */
+  --reveal-distance: 24px;
+  --stagger: 90ms;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; font-family: var(--font); color: var(--white); font-size: var(--fs-md); line-height: 1.6;
+  background: var(--green-900);
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--gold-400); outline-offset: 3px; border-radius: 6px; }
+.container { width: min(100% - 2*var(--space), var(--container)); margin-inline: auto; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* full-bleed forest background, cropped (decorative), dark overlay for legibility */
+.page-bg { position: fixed; inset: -10% 0 0 0; z-index: -1; overflow: hidden; }
+.page-bg img { width: 100%; height: 120%; object-fit: cover; filter: saturate(.9); will-change: transform; }
+.page-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,51,32,.55), rgba(15,51,32,.78)); }
+
+/* ===================== 2. DEV BAR (prototype only) ===================== */
+.devbar { position: fixed; z-index: 100; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+  background: rgba(0,0,0,.75); padding: 6px; border-radius: 16px; font-size: 12px; max-width: calc(100vw - 24px); }
+.devbar button { font: inherit; border: 0; border-radius: var(--radius-pill); padding: 6px 12px; background: transparent; color: #ddd; cursor: pointer; }
+.devbar button[aria-pressed="true"] { background: var(--gold-500); color: #1b1b1b; font-weight: 600; }
+
+/* ===================== 3. HEADER ===================== */
+.site-header { position: sticky; top: 0; z-index: 50; background: var(--green-800); box-shadow: 0 2px 18px rgba(0,0,0,.25);
+  transition: background var(--dur-base) var(--ease-soft), padding var(--dur-base) var(--ease-soft); }
+.site-header.is-scrolled { background: rgba(23,74,46,.96); backdrop-filter: blur(6px); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 84px; transition: min-height var(--dur-base) var(--ease-soft); }
+.is-scrolled .header-inner { min-height: 66px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand img { height: 68px; width: auto; transition: height var(--dur-base) var(--ease-soft); }
+.is-scrolled .brand img { height: 52px; }
+
+.nav { display: flex; gap: clamp(16px, 3vw, 48px); list-style: none; margin: 0; padding: 0; }
+.nav > li { position: relative; }
+.nav-link { display: inline-flex; align-items: center; gap: 6px; padding: 10px 2px; font-weight: 600; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: .02em;
+  text-decoration: none; background: none; border: 0; color: var(--white); font-family: inherit; cursor: pointer; position: relative; }
+.nav-link[aria-current="page"], .nav-link.is-active { color: var(--gold-400); }
+.nav-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 2px; background: var(--gold-500); transform: scaleX(0); transform-origin: left;
+  transition: transform var(--dur-base) var(--ease-out); }
+.nav-link:hover::after, .nav-link[aria-expanded="true"]::after { transform: scaleX(1); }
+.chev { width: 10px; height: 10px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform var(--dur-base) var(--ease-out); }
+[aria-expanded="true"] > .chev { transform: translateY(2px) rotate(225deg); }
+
+.dropdown { position: absolute; top: calc(100% + 8px); left: 50%; min-width: 230px; padding: 10px; list-style: none; margin: 0;
+  background: var(--white); color: var(--ink); border-radius: 14px; box-shadow: var(--shadow-card);
+  opacity: 0; visibility: hidden; transform: translate(-50%, -8px); transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), visibility 0s linear var(--dur-base); }
+.dropdown.open { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+.dropdown a { display: block; padding: 9px 12px; border-radius: 8px; text-decoration: none; font-size: var(--fs-sm); font-weight: 500; }
+.dropdown a:hover, .dropdown a:focus-visible { background: #eef5f0; color: var(--green-700); }
+.dropdown .all { border-top: 1px solid #e3ebe5; margin-top: 4px; font-weight: 600; color: var(--green-700); }
+
+.menu-toggle { display: none; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--white); cursor: pointer; }
+.menu-toggle span, .menu-toggle span::before, .menu-toggle span::after { display: block; width: 20px; height: 2px; margin: auto; background: currentColor; position: relative; transition: transform var(--dur-base) var(--ease-out), background var(--dur-fast); }
+.menu-toggle span::before, .menu-toggle span::after { content: ""; position: absolute; left: 0; }
+.menu-toggle span::before { top: -6px; } .menu-toggle span::after { top: 6px; }
+.menu-toggle[aria-expanded="true"] span { background: transparent; }
+.menu-toggle[aria-expanded="true"] span::before { transform: translateY(6px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] span::after { transform: translateY(-6px) rotate(-45deg); }
+
+@media (max-width: 992px) {
+  .menu-toggle { display: grid; place-items: center; }
+  .nav { position: fixed; inset: 66px 0 auto 0; flex-direction: column; gap: 0; padding: 8px var(--space) 24px; background: var(--green-800);
+    max-height: calc(100dvh - 66px); overflow: auto; box-shadow: 0 20px 30px rgba(0,0,0,.3);
+    clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path var(--dur-base) var(--ease-out), visibility 0s linear var(--dur-base); }
+  .nav.open { clip-path: inset(0 0 0 0); visibility: visible; transition-delay: 0s; }
+  .nav > li { border-bottom: 1px solid var(--line); }
+  .nav-link { width: 100%; justify-content: space-between; padding: 16px 0; font-size: var(--fs-md); min-height: 48px; }
+  .nav-link::after { display: none; }
+  .dropdown { position: static; transform: none; box-shadow: none; background: transparent; color: var(--white); padding: 0 0 8px 12px; min-width: 0;
+    display: none; opacity: 1; visibility: visible; }
+  .dropdown.open { display: block; transform: none; }
+  .dropdown a { padding: 12px; min-height: 44px; }
+  .dropdown a:hover { background: rgba(255,255,255,.08); color: var(--gold-400); }
+  .dropdown .all { border-color: var(--line); color: var(--gold-400); }
+  .header-inner { min-height: 66px; } .brand img { height: 44px; }
+}
+
+/* ===================== 4. SHARED BUILDING BLOCKS ===================== */
+main { padding-block: var(--space) 96px; }
+.screen[hidden] { display: none; }
+.panel { background: var(--panel); border-radius: var(--radius-panel); padding: clamp(20px, 4vw, 48px); margin-block: var(--space);
+  border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(4px); }
+.section-title { font-size: var(--fs-xl); font-weight: 700; text-transform: uppercase; letter-spacing: .02em; margin: 0 0 var(--space); text-align: center;
+  text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.section-title.left { text-align: left; }
+.gold-text { background: var(--gold-grad); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.breadcrumb { font-size: var(--fs-xs); margin: 0 0 var(--space); }
+.breadcrumb ol { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; }
+.breadcrumb li + li::before { content: "›"; margin-right: 6px; opacity: .7; }
+.breadcrumb a { text-decoration: none; opacity: .85; } .breadcrumb a:hover { opacity: 1; text-decoration: underline; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 40px; border-radius: var(--radius-pill);
+  background: var(--green-700); color: var(--white); border: 1px solid transparent; font: 500 var(--fs-sm)/1 var(--font); text-transform: uppercase; letter-spacing: .04em;
+  text-decoration: none; cursor: pointer; position: relative; overflow: hidden; isolation: isolate;
+  transition: background var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft), box-shadow var(--dur-fast); }
+.btn:hover { background: var(--green-600); box-shadow: 0 0 0 1px var(--gold-500), 0 6px 18px rgba(212,175,55,.25); }
+.btn:active { transform: scale(.97); }
+.btn--outline { background: transparent; border-color: var(--gold-500); color: var(--gold-400); }
+.btn--lg { min-height: 52px; padding-inline: 64px; font-size: var(--fs-md); }
+
+/* grid: 3 / 2 / 1 per #5 */
+.grid { display: grid; gap: clamp(16px, 2.5vw, 36px); grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 992px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 767px) { .grid { grid-template-columns: 1fr; } }
+
+/* product card */
+.card { background: var(--white); color: var(--ink); border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: hidden; display: flex; flex-direction: column;
+  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
+.card:hover, .card:focus-within { transform: translateY(-6px); box-shadow: var(--shadow-card-hover); }
+.card-media { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #0f3320; }
+.card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-slow) var(--ease-out); }
+.card:hover .card-media img { transform: scale(1.06); }
+.card-body { padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.card-cat { font-size: var(--fs-xs); color: var(--ink-soft); margin: 0; }
+.card-title { font-size: var(--fs-md); font-weight: 700; color: var(--green-700); margin: 0; line-height: 1.35; }
+.card-title a { text-decoration: none; } .card-title a:hover { text-decoration: underline; text-decoration-color: var(--gold-500); text-underline-offset: 3px; }
+.card-size { font-size: var(--fs-xs); color: var(--ink-soft); margin: 0 0 14px; }
+.card .btn { margin-top: auto; align-self: center; padding-inline: 56px; }
+
+/* ===================== 5. HOME ===================== */
+.hero { position: relative; border-radius: var(--radius-panel); overflow: hidden; width: 100%; height: clamp(260px, 30.5vw, 440px); box-shadow: var(--shadow-card); }
+.slide { position: absolute; inset: 0; opacity: 0; transition: opacity var(--dur-slow) var(--ease-soft); }
+.slide.is-active { opacity: 1; }
+.slide img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); transition: transform 6s linear; }
+.slide.is-active img { transform: scale(1); }
+.slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,30,18,.75) 0%, rgba(10,30,18,.15) 60%); }
+.slide-copy { position: absolute; z-index: 1; left: 10%; top: 50%; transform: translateY(-50%); max-width: 520px; }
+.slide-copy h2 { font-family: var(--font-script); font-style: italic; font-weight: 500; font-size: var(--fs-2xl); line-height: 1.1; margin: 0; }
+.slide-copy p { margin: 8px 0 0; font-size: var(--fs-sm); opacity: .9; }
+.slide.is-active .slide-copy > * { animation: rise var(--dur-slow) var(--ease-out) both; }
+.slide.is-active .slide-copy > p { animation-delay: 150ms; }
+.hero-arrow { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.5);
+  background: rgba(0,0,0,.25); color: #fff; cursor: pointer; font-size: 20px; transition: background var(--dur-fast); }
+.hero-arrow:hover { background: rgba(0,0,0,.5); }
+.hero-arrow.prev { left: 16px; } .hero-arrow.next { right: 16px; }
+.dots { position: absolute; z-index: 2; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+.dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 0; background: rgba(255,255,255,.5); cursor: pointer; transition: width var(--dur-base) var(--ease-out), background var(--dur-base); }
+.dots button[aria-current="true"] { width: 26px; border-radius: 6px; background: var(--gold-500); }
+@media (max-width: 767px) { .hero { height: auto; aspect-ratio: 4 / 3; } .slide-copy { left: 8%; right: 8%; } .hero-arrow { width: 40px; height: 40px; } }
+
+.quick-card { background: var(--white); color: var(--ink); border-radius: var(--radius-card); padding: 22px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  box-shadow: var(--shadow-card); transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
+.quick-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-card-hover); }
+.quick-card img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold-500); }
+.quick-card h3 { margin: 0; color: var(--green-700); font-size: var(--fs-md); text-transform: uppercase; }
+.quick-card .btn { min-height: 40px; padding: 8px 32px; font-size: var(--fs-xs); }
+
+.cert-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 16px; background: var(--white); border-radius: var(--radius-card); scrollbar-width: none; }
+.cert-track::-webkit-scrollbar { display: none; }
+.cert { flex: 0 0 clamp(140px, 18vw, 190px); aspect-ratio: 3 / 4; scroll-snap-align: start; border-radius: 10px; background: var(--green-700);
+  display: grid; place-items: center; text-align: center; font-size: var(--fs-xs); padding: 12px; color: rgba(255,255,255,.85); border: 1px dashed rgba(255,255,255,.4); }
+.cert-wrap { position: relative; }
+.cert-wrap .hero-arrow { background: var(--green-700); border-color: var(--gold-500); }
+.cert-wrap .prev { left: -12px; } .cert-wrap .next { right: -12px; }
+
+/* ===================== 6. LISTING ===================== */
+.tabs { display: flex; gap: clamp(12px, 3vw, 48px); overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; margin-bottom: 12px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: none; background: none; border: 0; color: var(--white); font: 600 var(--fs-sm)/1.2 var(--font); text-transform: uppercase; padding: 10px 0; cursor: pointer; position: relative; min-height: 44px; }
+.tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--gold-500); transform: scaleX(0); transition: transform var(--dur-base) var(--ease-out); }
+.tab[aria-selected="true"] { color: var(--gold-400); } .tab[aria-selected="true"]::after, .tab:hover::after { transform: scaleX(1); }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: var(--space); font-size: var(--fs-xs); }
+.toolbar label { display: flex; align-items: center; gap: 10px; }
+.toolbar select { font: 500 var(--fs-sm) var(--font); padding: 10px 40px 10px 18px; border-radius: var(--radius-pill); border: 0; color: var(--ink); min-height: 44px; }
+.grid-anim { transition: opacity var(--dur-base) var(--ease-soft); } .grid-anim.is-swapping { opacity: 0; }
+
+/* ===================== 7. DETAIL ===================== */
+.detail { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 5vw, 72px); align-items: center; }
+.detail-media { border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-card); }
+.detail-media img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.detail-cat { font-size: var(--fs-lg); margin: 0; opacity: .9; }
+.detail-title { font-size: var(--fs-2xl); line-height: 1.15; margin: 4px 0; }
+.detail-size { font-size: var(--fs-xl); margin: 0 0 16px; font-weight: 500; }
+.detail-desc { font-size: var(--fs-sm); margin: 0 0 24px; opacity: .92; }
+.rule { border: 0; border-top: 1px solid var(--line); margin: var(--space) 0; }
+.info-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.info-tab { border: 1px solid var(--line); background: transparent; color: var(--white); font: 600 var(--fs-sm) var(--font); padding: 10px 20px; border-radius: var(--radius-pill); cursor: pointer; min-height: 44px;
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast); }
+.info-tab[aria-selected="true"] { background: var(--gold-500); border-color: var(--gold-500); color: #1b1b1b; }
+.info-panel { font-size: var(--fs-sm); max-width: 75ch; } .info-panel ul { padding-left: 1.2em; margin: 0; } .info-panel li + li { margin-top: 6px; }
+.info-panel[hidden] { display: none; } .info-panel:not([hidden]) { animation: fade var(--dur-base) var(--ease-out); }
+.disclaimer { margin-top: var(--space); padding: 14px 18px; border-left: 3px solid var(--gold-500); background: rgba(0,0,0,.2); border-radius: 0 10px 10px 0; font-size: var(--fs-sm); }
+@media (max-width: 767px) { .detail { grid-template-columns: 1fr; } .detail .btn--lg { width: 100%; } }
+
+/* ===================== 8. NHẬT KÝ ARTICLE ===================== */
+.article { border-radius: var(--radius-panel); overflow: hidden; background: var(--white); color: var(--ink); }
+.article-banner { position: relative; aspect-ratio: 1440 / 640; overflow: hidden; }
+.article-banner img { width: 100%; height: 115%; object-fit: cover; will-change: transform; }
+.article-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(10,30,18,.7)); }
+.article-banner h1 { position: absolute; z-index: 1; left: 6%; bottom: 8%; margin: 0; font-family: var(--font-script); font-style: italic; font-weight: 500; font-size: var(--fs-2xl); line-height: 1.1; }
+.article-body { padding: clamp(20px, 5vw, 72px); display: grid; gap: clamp(24px, 4vw, 56px); }
+.block-it { display: grid; grid-template-columns: 1fr minmax(180px, 320px); gap: clamp(20px, 3vw, 40px); align-items: start; }
+.block-it.img-left { grid-template-columns: minmax(180px, 320px) 1fr; }
+.block-it.img-left .block-media { order: -1; }
+.block-it h2 { font-size: var(--fs-md); text-transform: uppercase; margin: 0 0 8px; color: var(--green-700); }
+.block-it p { margin: 0 0 8px; font-size: var(--fs-sm); }
+.block-media { border-radius: 10px; overflow: hidden; } .block-media img { aspect-ratio: 1; object-fit: cover; width: 100%; }
+@media (max-width: 767px) { .block-it, .block-it.img-left { grid-template-columns: 1fr; } .block-it .block-media, .block-it.img-left .block-media { order: -1; } .article-banner { aspect-ratio: 4/3; } }
+
+/* ===================== 9. FOOTER ===================== */
+.store { display: grid; grid-template-columns: 1fr auto; gap: var(--space); align-items: center; }
+.store h2 { font-size: var(--fs-xl); text-transform: uppercase; margin: 0 0 12px; }
+.store p { margin: 4px 0; font-size: var(--fs-lg); }
+.store a { text-decoration: none; } .store a:hover { color: var(--gold-400); }
+.store img { width: clamp(160px, 22vw, 280px); }
+@media (max-width: 767px) { .store { grid-template-columns: 1fr; text-align: center; } .store img { margin-inline: auto; order: -1; } }
+
+/* ===================== 10. CONTACT DIALOG (#22) ===================== */
+dialog.contact { border: 0; border-radius: var(--radius-card); padding: 28px; width: min(92vw, 400px); color: var(--ink); box-shadow: 0 30px 60px rgba(0,0,0,.4); }
+dialog.contact::backdrop { background: rgba(5,20,12,.6); backdrop-filter: blur(3px); }
+dialog.contact[open] { animation: pop var(--dur-base) var(--ease-out); }
+dialog.contact[open]::backdrop { animation: fade var(--dur-base) var(--ease-out); }
+.contact h2 { margin: 0 0 4px; font-size: var(--fs-lg); color: var(--green-700); }
+.contact p { margin: 0 0 20px; font-size: var(--fs-sm); color: var(--ink-soft); }
+.contact .actions { display: grid; gap: 10px; }
+.contact .btn { width: 100%; }
+.contact .btn--zalo { background: #0068ff; } .contact .btn--zalo:hover { background: #0057d6; box-shadow: none; }
+.contact .close { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border: 0; background: none; font-size: 24px; cursor: pointer; color: var(--ink-soft); border-radius: 50%; }
+.contact .close:hover { background: #eef2ef; }
+
+/* ===================== 11. MOTION LAYER (#25) ===================== */
+@keyframes rise { from { opacity: 0; transform: translateY(var(--reveal-distance)); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -120% 0; } }
+@keyframes glint { 0%, 70% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(220%) skewX(-20deg); } }
+
+/* scroll reveal: only hide when JS confirmed it can reveal */
+.motion [data-reveal] { opacity: 0; transform: translateY(var(--reveal-distance)); transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--stagger)); }
+.motion [data-reveal].is-visible { opacity: 1; transform: none; }
+/* gold shimmer sweeps across headings once when revealed, then rests */
+.motion .gold-text.is-visible, .motion .is-visible .gold-text { animation: shimmer 2.4s var(--ease-soft) .2s 1 both; }
+/* logo glint every ~8s */
+.brand { position: relative; overflow: hidden; }
+.motion .brand::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,240,190,.55), transparent);
+  animation: glint 8s var(--ease-soft) 1.5s infinite; pointer-events: none; mix-blend-mode: screen; }
+/* button sheen on hover */
+.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 30%, rgba(255,233,160,.35) 50%, transparent 70%);
+  transform: translateX(-100%); transition: transform 0s; }
+.motion .btn:hover::before { transform: translateX(100%); transition: transform 700ms var(--ease-out); }
+
+/* reduced motion: keep state changes, drop movement */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  .slide img { transform: none !important; }
+}
+.no-motion *, .no-motion *::before, .no-motion *::after { animation: none !important; transition-duration: 1ms !important; }
+.no-motion .slide img { transform: none !important; }
+</style>
+</head>
+<body>
+<div class="page-bg" aria-hidden="true"><img src="../public/assets/images/hero-background.jpg" alt="" id="bgImg" /></div>
+
+<header class="site-header" id="header">
+  <div class="container header-inner">
+    <a class="brand" href="#" data-go="home" aria-label="Thảo Nguyên – Sâm Ngọc Linh, về trang chủ">
+      <img src="../public/assets/images/logo.png" alt="" />
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Mở menu"><span></span></button>
+    <ul class="nav" id="mainNav">
+      <li><a class="nav-link" href="#" data-go="about">Giới thiệu</a></li>
+      <li>
+        <button class="nav-link" data-nav="products" aria-expanded="false" aria-controls="dd-products">Sản phẩm <span class="chev" aria-hidden="true"></span></button>
+        <ul class="dropdown" id="dd-products">
+          <li><a href="#" data-go="listing" data-cat="all" class="all">Tất cả sản phẩm</a></li>
+          <li><a href="#" data-go="listing" data-cat="snl">Sâm Ngọc Linh</a></li>
+          <li><a href="#" data-go="listing" data-cat="hds">Hồng Đẳng Sâm</a></li>
+          <li><a href="#" data-go="listing" data-cat="lkt">Lan Kim Tuyến</a></li>
+          <li><a href="#" data-go="listing" data-cat="khac">Sản phẩm khác</a></li>
+          <li><a href="#" data-go="listing" data-cat="set">Set quà biếu</a></li>
+        </ul>
+      </li>
+      <li>
+        <button class="nav-link" data-nav="diary" aria-expanded="false" aria-controls="dd-diary">Nhật ký Ngọc Linh <span class="chev" aria-hidden="true"></span></button>
+        <ul class="dropdown" id="dd-diary">
+          <li><a href="#" data-go="article">Mùa lá sâm Ngọc Linh đang về</a></li>
+          <li><a href="#" data-go="article">Hành trình Sâm Ngọc Linh</a></li>
+          <li><a href="#" data-go="article">Vì sao gọi là "luôn" sâm?</a></li>
+          <li><a href="#" data-go="article" class="all">Xem tất cả</a></li>
+        </ul>
+      </li>
+      <li><a class="nav-link" href="#footer">Liên hệ</a></li>
+    </ul>
+  </div>
+</header>
+
+<main class="container" id="main">
+
+  <!-- ============ HOME ============ -->
+  <section class="screen" data-screen="home" aria-label="Trang chủ">
+    <div class="hero" id="hero" aria-roledescription="carousel" aria-label="Banner">
+      <div class="slide is-active" aria-roledescription="slide" aria-label="1 / 3">
+        <img src="../public/assets/images/hero-background.jpg" alt="Thảm rêu và tán lá rừng Ngọc Linh" />
+        <div class="slide-copy"><h2 class="gold-text">Tinh hoa<br/>từ núi rừng Ngọc Linh</h2><p>Sâm Ngọc Linh trồng dưới tán rừng già Kon Tum.</p></div>
+      </div>
+      <div class="slide" aria-roledescription="slide" aria-label="2 / 3" aria-hidden="true">
+        <img src="../public/assets/images/product2.jpg" alt="Sâm Ngọc Linh ngâm mật ong trong hộp quà" />
+        <div class="slide-copy"><h2 class="gold-text">Đặc sản sức khỏe<br/>từ đại ngàn</h2><p>Sâm Ngọc Linh ngâm mật ong rừng.</p></div>
+      </div>
+      <div class="slide" aria-roledescription="slide" aria-label="3 / 3" aria-hidden="true">
+        <img src="../public/assets/images/product1.jpg" alt="Bộ sưu tập bình sâm ngâm" />
+        <div class="slide-copy"><h2 class="gold-text">An tâm cho sức khỏe</h2><p>Set quà biếu sang trọng.</p></div>
+      </div>
+      <button class="hero-arrow prev" aria-label="Ảnh trước">‹</button>
+      <button class="hero-arrow next" aria-label="Ảnh sau">›</button>
+      <div class="dots" role="group" aria-label="Chọn banner"></div>
+    </div>
+
+    <div class="panel" data-reveal>
+      <h2 class="section-title left gold-text">Xem nhanh thông tin sản phẩm</h2>
+      <div class="grid">
+        <article class="quick-card" data-reveal style="--i:0"><img src="../public/assets/images/product4.jpg" alt="" /><h3>Sâm Ngọc Linh</h3><a class="btn" href="#" data-go="listing" data-cat="snl">Xem thêm</a></article>
+        <article class="quick-card" data-reveal style="--i:1"><img src="../public/assets/images/product3.jpg" alt="" /><h3>Hồng Đẳng Sâm</h3><a class="btn" href="#" data-go="listing" data-cat="hds">Xem thêm</a></article>
+        <article class="quick-card" data-reveal style="--i:2"><img src="../public/assets/images/product6.jpg" alt="" /><h3>Lan Kim Tuyến</h3><a class="btn" href="#" data-go="listing" data-cat="lkt">Xem thêm</a></article>
+      </div>
+    </div>
+
+    <div class="panel" data-reveal>
+      <h2 class="section-title left gold-text">Sản phẩm nổi bật</h2>
+      <div class="grid" data-products="featured"></div>
+    </div>
+
+    <div class="panel" data-reveal>
+      <h2 class="section-title left gold-text">Chứng nhận và cam kết của Thảo Nguyên</h2>
+      <div class="cert-wrap">
+        <div class="cert-track" id="certTrack" tabindex="0" aria-label="Danh sách chứng nhận, cuộn ngang">
+          <div class="cert">Ảnh chứng nhận 1<br/>(chủ site cung cấp)</div><div class="cert">Ảnh chứng nhận 2</div><div class="cert">Ảnh chứng nhận 3</div>
+          <div class="cert">Ảnh chứng nhận 4</div><div class="cert">Ảnh chứng nhận 5</div><div class="cert">Ảnh chứng nhận 6</div><div class="cert">Ảnh chứng nhận 7</div>
+        </div>
+        <button class="hero-arrow prev" data-cert="-1" aria-label="Chứng nhận trước">‹</button>
+        <button class="hero-arrow next" data-cert="1" aria-label="Chứng nhận sau">›</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LISTING ============ -->
+  <section class="screen" data-screen="listing" aria-label="Sản phẩm" hidden>
+    <div class="tabs" role="tablist" aria-label="Danh mục sản phẩm">
+      <button class="tab" role="tab" data-cat="all" aria-selected="true">Tất cả sản phẩm</button>
+      <button class="tab" role="tab" data-cat="snl" aria-selected="false">Sâm Ngọc Linh</button>
+      <button class="tab" role="tab" data-cat="hds" aria-selected="false">Hồng Đẳng Sâm</button>
+      <button class="tab" role="tab" data-cat="lkt" aria-selected="false">Lan Kim Tuyến</button>
+      <button class="tab" role="tab" data-cat="khac" aria-selected="false">Sản phẩm khác</button>
+      <button class="tab" role="tab" data-cat="set" aria-selected="false">Set quà biếu</button>
+    </div>
+    <div class="toolbar">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="#" data-go="home">Trang chủ</a></li><li><span id="crumbCat" aria-current="page">Tất cả sản phẩm</span></li></ol></nav>
+      <label>Sắp xếp theo:
+        <select id="sort"><option value="featured">Nổi bật</option><option value="newest">Mới nhất</option><option value="name">Tên A–Z</option></select>
+      </label>
+    </div>
+    <div class="grid grid-anim" id="listGrid"></div>
+
+    <div class="panel" data-reveal>
+      <h2 class="section-title gold-text">Sản phẩm bán chạy</h2>
+      <div class="grid" data-products="best"></div>
+    </div>
+  </section>
+
+  <!-- ============ DETAIL ============ -->
+  <section class="screen" data-screen="detail" aria-label="Chi tiết sản phẩm" hidden>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="#" data-go="home">Trang chủ</a></li><li><a href="#" data-go="listing" data-cat="all">Sản phẩm</a></li><li><a href="#" data-go="listing" data-cat="snl">Sâm Ngọc Linh</a></li><li aria-current="page">Sâm Ngọc Linh ngâm mật ong 500ml</li></ol></nav>
+    <div class="panel">
+      <div class="detail">
+        <div class="detail-media" data-reveal><img src="../public/assets/images/product2.jpg" alt="Sâm Ngọc Linh ngâm mật ong, hũ thủy tinh 500ml, cạnh hộp quà Thảo Nguyên" /></div>
+        <div data-reveal style="--i:1">
+          <p class="detail-cat">Sâm Ngọc Linh</p>
+          <h1 class="detail-title">Sâm Ngọc Linh ngâm mật ong</h1>
+          <p class="detail-size">Hũ thuỷ tinh 500ml</p>
+          <p class="detail-desc">Sâm Ngọc Linh trên 10 năm tuổi, trồng dưới tán rừng già vùng núi Ngọc Linh (Kon Tum), cắt lát và ngâm với mật ong rừng, không chất bảo quản hay hương liệu. Tỉ lệ: 330g sâm tươi với 1 lít mật ong rừng.</p>
+          <button class="btn btn--lg" data-contact="Sâm Ngọc Linh ngâm mật ong – Hũ thuỷ tinh 500ml">Liên hệ</button>
+        </div>
+      </div>
+      <hr class="rule" />
+      <div class="info-tabs" role="tablist" aria-label="Thông tin sản phẩm">
+        <button class="info-tab" role="tab" id="t1" aria-controls="p1" aria-selected="true">Công dụng</button>
+        <button class="info-tab" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Khuyên dùng</button>
+        <button class="info-tab" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Cách dùng</button>
+      </div>
+      <div class="info-panel" role="tabpanel" id="p1" aria-labelledby="t1"><ul><li>[Nội dung mẫu – chủ site duyệt lại, không nêu công dụng phòng/chữa bệnh theo #23]</li><li>Bồi bổ sức khỏe, giúp cơ thể tỉnh táo.</li></ul></div>
+      <div class="info-panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden><p>Người muốn bồi bổ sức khỏe, người hay mệt mỏi, căng thẳng.</p></div>
+      <div class="info-panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden><ul><li>Hoà 1–2 thìa cà phê sâm mật ong với 150–200ml nước ấm (50–60°C).</li><li>Nên uống buổi sáng, trước khi ăn 30–60 phút.</li><li>Tham khảo ý kiến bác sĩ trước khi dùng, đặc biệt nếu đang có bệnh hoặc dùng thuốc.</li></ul></div>
+      <p class="disclaimer"><strong>Lưu ý:</strong> Sản phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.</p>
+    </div>
+    <div class="panel" data-reveal>
+      <h2 class="section-title gold-text">Sản phẩm liên quan</h2>
+      <div class="grid" data-products="related"></div>
+    </div>
+  </section>
+
+  <!-- ============ ARTICLE ============ -->
+  <section class="screen" data-screen="article" aria-label="Nhật ký Ngọc Linh" hidden>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="#" data-go="home">Trang chủ</a></li><li><a href="#">Nhật ký Ngọc Linh</a></li><li aria-current="page">Mùa lá sâm</li></ol></nav>
+    <article class="article">
+      <div class="article-banner"><img src="../public/assets/images/hero-background.jpg" alt="" id="bannerImg" /><h1 class="gold-text">Mùa lá sâm Ngọc Linh đang về</h1></div>
+      <div class="article-body">
+        <div class="block-it" data-reveal>
+          <div><h2>Mùa lá Sâm Ngọc Linh đang về</h2>
+            <p>Tháng 7 đến tháng 9, những tán lá Sâm Ngọc Linh phát triển xanh tốt và đạt hàm lượng dược chất ổn định, là thời điểm phù hợp để thu hoạch lá từ những cây sâm đủ tuổi.</p>
+            <p>Một phần lá được thu hái, phần còn lại tiếp tục được giữ trên cây để cây sâm phát triển tự nhiên.</p></div>
+          <div class="block-media"><img src="../public/assets/images/hero-background1.jpg" alt="Tán lá Sâm Ngọc Linh tháng 7–9" /></div>
+        </div>
+        <div class="block-it img-left" data-reveal>
+          <div><h2>Lá tươi từ vùng trồng Ngọc Linh</h2>
+            <p>Hiện Thảo Nguyên đang có lá Sâm Ngọc Linh tươi từ vùng trồng Ngọc Linh, phù hợp nhiều mục đích sử dụng.</p>
+            <p>Mời Anh/Chị ghé cửa hàng trải nghiệm và chọn mua nguồn lá sâm tươi đang vào mùa.</p></div>
+          <div class="block-media"><img src="../public/assets/images/product4.jpg" alt="Lá sâm tươi" /></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ ABOUT (stub) ============ -->
+  <section class="screen" data-screen="about" aria-label="Giới thiệu" hidden>
+    <div class="panel" data-reveal><h1 class="section-title gold-text">Giới thiệu Thảo Nguyên</h1><p style="text-align:center">Trang /gioi-thieu (#20) dùng lại các section: hero, ảnh + chữ, đoạn văn. Nội dung do chủ site cung cấp.</p></div>
+  </section>
+
+  <!-- ============ FOOTER (shared) ============ -->
+  <footer class="panel" id="footer" data-reveal>
+    <div class="store">
+      <div>
+        <h2 class="gold-text">Thông tin cửa hàng &amp; liên hệ</h2>
+        <p>Thảo Nguyên – Sâm Ngọc Linh</p>
+        <p>Địa chỉ: Tầng 1, Toà nhà The ZEI Plaza</p>
+        <p>Số 08 Lê Đức Thọ, Nam Từ Liêm, Hà Nội</p>
+        <p>HOTLINE: <a href="tel:+84961851818">0961 851 818</a></p>
+      </div>
+      <img src="../public/assets/images/logo.png" alt="Thảo Nguyên – Sâm Ngọc Linh" />
+    </div>
+  </footer>
+</main>
+
+<dialog class="contact" id="contactDialog" aria-labelledby="contactTitle">
+  <button class="close" aria-label="Đóng" data-close>×</button>
+  <h2 id="contactTitle">Liên hệ tư vấn</h2>
+  <p id="contactProduct"></p>
+  <div class="actions">
+    <a class="btn" href="tel:+84961851818">Gọi hotline 0961 851 818</a>
+    <a class="btn btn--zalo" href="https://zalo.me/0961851818" target="_blank" rel="noopener">Chat Zalo</a>
+  </div>
+</dialog>
+
+<div class="devbar" role="toolbar" aria-label="Prototype controls">
+  <button data-screen-btn="home" aria-pressed="true">Trang chủ</button>
+  <button data-screen-btn="listing" aria-pressed="false">Sản phẩm</button>
+  <button data-screen-btn="detail" aria-pressed="false">Chi tiết</button>
+  <button data-screen-btn="article" aria-pressed="false">Nhật ký</button>
+  <button id="motionBtn" aria-pressed="true">Motion: on</button>
+</div>
+
+<script>
+/* ---------- fixture data (representative, not canonical copy) ---------- */
+const IMG = '../public/assets/images/';
+const products = [
+  { id: 1, cat: 'snl', catName: 'Sâm Ngọc Linh', title: 'Sâm Ngọc Linh ngâm mật ong', size: 'Hũ thuỷ tinh 500ml', img: 'product4.jpg', date: 6 },
+  { id: 2, cat: 'snl', catName: 'Sâm Ngọc Linh', title: 'Sâm Ngọc Linh ngâm mật ong', size: 'Hũ thuỷ tinh 800ml', img: 'product2.jpg', date: 5 },
+  { id: 3, cat: 'snl', catName: 'Sâm Ngọc Linh', title: 'Sâm Ngọc Linh ngâm rượu', size: 'Chai thuỷ tinh 500ml', img: 'product5.jpg', date: 3 },
+  { id: 4, cat: 'hds', catName: 'Hồng Đẳng Sâm', title: 'Hồng Đẳng Sâm ngâm mật ong', size: 'Hũ thuỷ tinh 500ml', img: 'product3.jpg', date: 4 },
+  { id: 5, cat: 'lkt', catName: 'Lan Kim Tuyến', title: 'Lan Kim Tuyến ngâm rượu', size: 'Chai thuỷ tinh 1 lít', img: 'product6.jpg', date: 2 },
+  { id: 6, cat: 'set', catName: 'Set quà biếu', title: 'Set quà Sâm Ngọc Linh cao cấp', size: 'Hộp quà 3 bình', img: 'product1.jpg', date: 7 },
+];
+const lists = { featured: [1, 5, 4], best: [2, 3, 6], related: [2, 3, 6] };
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const card = (p, i) => `
+  <article class="card" data-reveal style="--i:${i % 3}">
+    <a class="card-media" href="#" data-go="detail" tabindex="-1" aria-hidden="true"><img src="${IMG + p.img}" alt="" loading="lazy" /></a>
+    <div class="card-body">
+      <p class="card-cat">${p.catName}</p>
+      <h3 class="card-title"><a href="#" data-go="detail">${esc(p.title)}</a></h3>
+      <p class="card-size">${p.size}</p>
+      <button class="btn" data-contact="${esc(p.title + ' – ' + p.size)}">Liên hệ</button>
+    </div>
+  </article>`;
+document.querySelectorAll('[data-products]').forEach((el) => {
+  el.innerHTML = lists[el.dataset.products].map((id, i) => card(products.find((p) => p.id === id), i)).join('');
+});
+
+/* ---------- listing: tabs + sort ---------- */
+let cat = 'all';
+const grid = document.getElementById('listGrid');
+const sortSel = document.getElementById('sort');
+function renderList(animate) {
+  let items = products.filter((p) => cat === 'all' || p.cat === cat);
+  const s = sortSel.value;
+  if (s === 'newest') items = [...items].sort((a, b) => b.date - a.date);
+  if (s === 'name') items = [...items].sort((a, b) => a.title.localeCompare(b.title, 'vi'));
+  const html = items.length ? items.map(card).join('') : '<p>Chưa có sản phẩm trong danh mục này.</p>';
+  const swap = () => { grid.innerHTML = html; observeReveal(grid); grid.classList.remove('is-swapping'); };
+  if (animate && motionOn()) { grid.classList.add('is-swapping'); setTimeout(swap, 200); } else swap();
+  document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.cat === cat)));
+  document.getElementById('crumbCat').textContent = document.querySelector(`.tab[data-cat="${cat}"]`).textContent;
+}
+document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => { cat = t.dataset.cat; renderList(true); }));
+sortSel.addEventListener('change', () => renderList(true));
+
+/* ---------- screen switching (prototype navigation) ---------- */
+function go(name, c) {
+  if (c) cat = c;
+  document.querySelectorAll('.screen').forEach((s) => (s.hidden = s.dataset.screen !== name));
+  document.querySelectorAll('[data-screen-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.screenBtn === name)));
+  document.querySelectorAll('.nav-link').forEach((l) => l.classList.toggle('is-active',
+    (name === 'listing' || name === 'detail') ? l.dataset.nav === 'products' : name === 'article' ? l.dataset.nav === 'diary' : name === 'about' && l.dataset.go === 'about'));
+  if (name === 'listing') renderList(false);
+  closeMenus(); window.scrollTo({ top: 0, behavior: 'instant' });
+  observeReveal(document);
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-go]');
+  if (a) { e.preventDefault(); go(a.dataset.go, a.dataset.cat); return; }
+  const c = e.target.closest('[data-contact]');
+  if (c) openContact(c);
+});
+document.querySelectorAll('[data-screen-btn]').forEach((b) => b.addEventListener('click', () => go(b.dataset.screenBtn)));
+
+/* ---------- header: dropdowns, mobile menu, scrolled state ---------- */
+const nav = document.getElementById('mainNav');
+const toggle = document.getElementById('menuToggle');
+function closeMenus(except) {
+  document.querySelectorAll('[data-nav]').forEach((b) => { if (b !== except) { b.setAttribute('aria-expanded', 'false'); document.getElementById(b.getAttribute('aria-controls')).classList.remove('open'); } });
+  if (!except) { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-label', 'Mở menu'); }
+}
+document.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const open = b.getAttribute('aria-expanded') !== 'true';
+  closeMenus(b);
+  b.setAttribute('aria-expanded', String(open));
+  document.getElementById(b.getAttribute('aria-controls')).classList.toggle('open', open);
+}));
+toggle.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const open = !nav.classList.contains('open');
+  nav.classList.toggle('open', open); toggle.setAttribute('aria-expanded', String(open)); toggle.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+});
+document.addEventListener('click', (e) => { if (!e.target.closest('.nav') && !e.target.closest('#menuToggle')) closeMenus(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const open = document.querySelector('[data-nav][aria-expanded="true"]'); closeMenus(); (open || toggle).focus(); } });
+const header = document.getElementById('header');
+
+/* ---------- detail info tabs (roving tabindex) ---------- */
+const infoTabs = [...document.querySelectorAll('.info-tab')];
+function selectInfo(t) { infoTabs.forEach((x) => { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; }); t.focus(); }
+infoTabs.forEach((t, i) => { t.addEventListener('click', () => selectInfo(t)); t.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') selectInfo(infoTabs[(i + 1) % infoTabs.length]); if (e.key === 'ArrowLeft') selectInfo(infoTabs[(i - 1 + infoTabs.length) % infoTabs.length]); }); });
+
+/* ---------- contact dialog (#22) ---------- */
+const dlg = document.getElementById('contactDialog');
+let lastTrigger = null;
+function openContact(btn) { lastTrigger = btn; document.getElementById('contactProduct').textContent = 'Sản phẩm: ' + btn.dataset.contact; dlg.showModal(); }
+dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
+dlg.addEventListener('close', () => lastTrigger && lastTrigger.focus());
+
+/* ---------- hero carousel ---------- */
+const hero = document.getElementById('hero');
+const slides = [...hero.querySelectorAll('.slide')];
+const dots = hero.querySelector('.dots');
+let idx = 0, timer = null;
+slides.forEach((_, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', `Banner ${i + 1}`); b.addEventListener('click', () => show(i, true)); dots.append(b); });
+function show(i, user) {
+  idx = (i + slides.length) % slides.length;
+  slides.forEach((s, j) => { s.classList.toggle('is-active', j === idx); s.setAttribute('aria-hidden', String(j !== idx)); });
+  [...dots.children].forEach((d, j) => d.setAttribute('aria-current', String(j === idx)));
+  if (user) restart();
+}
+function restart() { clearInterval(timer); if (motionOn()) timer = setInterval(() => show(idx + 1), 6000); }
+hero.querySelector('.prev').addEventListener('click', () => show(idx - 1, true));
+hero.querySelector('.next').addEventListener('click', () => show(idx + 1, true));
+hero.addEventListener('mouseenter', () => clearInterval(timer)); hero.addEventListener('mouseleave', restart);
+hero.addEventListener('focusin', () => clearInterval(timer)); hero.addEventListener('focusout', restart);
+show(0);
+
+/* ---------- certificates carousel ---------- */
+const track = document.getElementById('certTrack');
+document.querySelectorAll('[data-cert]').forEach((b) => b.addEventListener('click', () => track.scrollBy({ left: Number(b.dataset.cert) * track.clientWidth * .8, behavior: motionOn() ? 'smooth' : 'auto' })));
+
+/* ===================== MOTION (#25) ===================== */
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+let motionPref = !reduce.matches;
+const motionOn = () => motionPref;
+function applyMotion() {
+  document.documentElement.classList.toggle('motion', motionPref);
+  document.documentElement.classList.toggle('no-motion', !motionPref);
+  const b = document.getElementById('motionBtn'); b.textContent = 'Motion: ' + (motionPref ? 'on' : 'off'); b.setAttribute('aria-pressed', String(motionPref));
+  if (!motionPref) document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
+  restart();
+}
+document.getElementById('motionBtn').addEventListener('click', () => { motionPref = !motionPref; applyMotion(); });
+reduce.addEventListener('change', () => { motionPref = !reduce.matches; applyMotion(); });
+
+/* scroll reveal: IntersectionObserver, reveal once */
+const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+  entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); } });
+}, { rootMargin: '0px 0px -8% 0px', threshold: .12 }) : null;
+function observeReveal(root) {
+  root.querySelectorAll('[data-reveal]:not(.is-visible)').forEach((el) => { if (io && motionPref) io.observe(el); else el.classList.add('is-visible'); });
+}
+
+/* parallax + header shrink: one rAF-throttled scroll handler, transform-only (no layout) */
+const bg = document.getElementById('bgImg');
+let ticking = false;
+function onScroll() {
+  const y = window.scrollY;
+  header.classList.toggle('is-scrolled', y > 24);
+  if (motionPref) {
+    bg.style.transform = `translate3d(0, ${y * -0.06}px, 0)`;
+    const banner = document.getElementById('bannerImg');
+    if (!banner.closest('[hidden]')) { const r = banner.parentElement.getBoundingClientRect(); banner.style.transform = `translate3d(0, ${r.top * -0.12}px, 0)`; }
+  }
+  ticking = false;
+}
+window.addEventListener('scroll', () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
+
+applyMotion();
+observeReveal(document);
+</script>
+</body>
+</html>
