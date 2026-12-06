@@ -315,6 +315,51 @@ dialog.contact[open]::backdrop { animation: fade var(--dur-base) var(--ease-out)
 }
 .no-motion *, .no-motion *::before, .no-motion *::after { animation: none !important; transition-duration: 1ms !important; }
 .no-motion .slide img { transform: none !important; }
+
+/* ===================== 12. THEME "ĐẠI NGÀN & MẬT ONG" (designer proposal) =====================
+   60 / 30 / 8 / 2: deep forest glass · warm ivory cards · champagne gold · ginseng-berry red.
+   One deep green family instead of several mid greens; ivory instead of stark white so cards
+   sit in the same warm light as the gold; red only for tiny accents (badges, active dot). */
+.theme-honey {
+  --green-900: #0b2217;
+  --green-800: #10301f;          /* header: deeper, gold hairline below */
+  --green-700: #1f5a3a;          /* buttons, titles on ivory */
+  --green-600: #276b47;
+  --panel: rgba(14, 42, 28, .58);  /* deep forest glass – photo glows through */
+  --panel-solid: rgba(14, 42, 28, .9);
+  --panel-edge: rgba(227, 201, 142, .22);   /* champagne hairline */
+  --gold-500: #d4b06a;           /* champagne gold */
+  --gold-400: #e3c98e;
+  --gold-700: #8a6a28;
+  --gold-grad: linear-gradient(100deg, #b98d45 0%, #f3e2b6 45%, #d4b06a 60%, #fbf1d6 80%, #b98d45 100%);
+  --white: #f7f1e3;              /* text on green: warm ivory, not pure white */
+  --card: #fbf8f1;               /* card surface */
+  --ink: #16301f;
+  --ink-soft: #6b665a;           /* warm grey meta */
+  --berry: #a8322b;              /* ginseng berry accent */
+  --line: rgba(227, 201, 142, .28);
+}
+.theme-honey .site-header { box-shadow: 0 1px 0 rgba(212,176,106,.45), 0 8px 24px rgba(0,0,0,.25); }
+.theme-honey .site-header.is-scrolled { background: rgba(16,48,31,.92); }
+.theme-honey .card, .theme-honey .quick-card, .theme-honey .cert-track, .theme-honey .dropdown, .theme-honey .article, .theme-honey dialog.contact { background: var(--card); }
+.theme-honey .dropdown a:hover, .theme-honey .dropdown a:focus-visible { background: #f1ead8; }
+.theme-honey .card-body { border-top: 1px solid #efe6d2; }
+.theme-honey .quick-card img { box-shadow: 0 0 0 5px #f3ecdc; }
+.theme-honey .section-title { color: var(--white); }
+.theme-honey .section-title::after { content: ""; display: block; width: 56px; height: 2px; margin: 12px auto 0; background: var(--gold-grad); border-radius: 2px; }
+.theme-honey .section-title.left::after { margin-left: 0; }
+.theme-honey .btn:hover { box-shadow: 0 0 0 1px var(--gold-500), 0 6px 18px rgba(212,176,106,.25); }
+.theme-honey .detail .btn--lg { background: var(--gold-500); color: #14261b; font-weight: 600; }
+.theme-honey .detail .btn--lg:hover { background: var(--gold-400); }
+.theme-honey .info-tab[aria-selected="true"] { background: var(--gold-500); border-color: var(--gold-500); color: #14261b; }
+.theme-honey .dots button[aria-current="true"] { background: var(--gold-400); }
+.theme-honey .cert { background: #1f5a3a; border-color: rgba(212,176,106,.5); }
+.theme-honey .disclaimer { border-left-color: var(--gold-500); background: rgba(0,0,0,.22); }
+.theme-honey .block-it h2 { color: var(--green-700); }
+.badge { display: none; }
+.theme-honey .badge { display: inline-block; position: absolute; top: 12px; left: 12px; z-index: 1; background: var(--berry); color: #fbf8f1; font-size: 11px; font-weight: 600;
+  letter-spacing: .04em; text-transform: uppercase; padding: 4px 10px; border-radius: var(--radius-pill); box-shadow: 0 4px 10px rgba(0,0,0,.2); }
+.card { position: relative; }
 </style>
 </head>
 <body>
@@ -515,6 +560,7 @@ dialog.contact[open]::backdrop { animation: fade var(--dur-base) var(--ease-out)
   <button data-screen-btn="detail" aria-pressed="false">Chi tiết</button>
   <button data-screen-btn="article" aria-pressed="false">Nhật ký</button>
   <button id="motionBtn" aria-pressed="true">Motion: on</button>
+  <button id="themeBtn" aria-pressed="false">Màu: Mockup</button>
 </div>
 
 <script>
@@ -530,8 +576,8 @@ const products = [
 ];
 const lists = { featured: [1, 5, 4], best: [2, 3, 6], related: [2, 3, 6] };
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const card = (p, i) => `
-  <article class="card" data-reveal style="--i:${i % 3}">
+const card = (p, i, badge) => `
+  <article class="card" data-reveal style="--i:${i % 3}">${badge ? `<span class="badge">${badge}</span>` : ''}
     <a class="card-media" href="#" data-go="detail" tabindex="-1" aria-hidden="true"><img src="${IMG + p.img}" alt="" loading="lazy" /></a>
     <div class="card-body">
       <p class="card-cat">${p.catName}</p>
@@ -541,7 +587,7 @@ const card = (p, i) => `
     </div>
   </article>`;
 document.querySelectorAll('[data-products]').forEach((el) => {
-  el.innerHTML = lists[el.dataset.products].map((id, i) => card(products.find((p) => p.id === id), i)).join('');
+  el.innerHTML = lists[el.dataset.products].map((id, i) => card(products.find((p) => p.id === id), i, el.dataset.products === 'best' ? 'Bán chạy' : '')).join('');
 });
 
 /* ---------- listing: tabs + sort ---------- */
@@ -553,7 +599,7 @@ function renderList(animate) {
   const s = sortSel.value;
   if (s === 'newest') items = [...items].sort((a, b) => b.date - a.date);
   if (s === 'name') items = [...items].sort((a, b) => a.title.localeCompare(b.title, 'vi'));
-  const html = items.length ? items.map(card).join('') : '<p>Chưa có sản phẩm trong danh mục này.</p>';
+  const html = items.length ? items.map((p, i) => card(p, i)).join('') : '<p>Chưa có sản phẩm trong danh mục này.</p>';
   const swap = () => { grid.innerHTML = html; observeReveal(grid); grid.classList.remove('is-swapping'); };
   if (animate && motionOn()) { grid.classList.add('is-swapping'); setTimeout(swap, 200); } else swap();
   document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.cat === cat)));
@@ -676,6 +722,16 @@ function onScroll() {
   ticking = false;
 }
 window.addEventListener('scroll', () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
+
+/* theme switch: mockup palette vs designer proposal (prototype only) */
+const themeBtn = document.getElementById('themeBtn');
+function setTheme(honey) {
+  document.documentElement.classList.toggle('theme-honey', honey);
+  themeBtn.textContent = 'Màu: ' + (honey ? 'Đại ngàn & Mật ong' : 'Mockup'); themeBtn.setAttribute('aria-pressed', String(honey));
+  try { history.replaceState(null, '', honey ? '#honey' : '#mockup'); } catch (e) {}
+}
+themeBtn.addEventListener('click', () => setTheme(!document.documentElement.classList.contains('theme-honey')));
+setTheme(location.hash !== '#mockup');
 
 applyMotion();
 observeReveal(document);
