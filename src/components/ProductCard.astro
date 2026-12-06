@@ -1,23 +1,25 @@
 ---
-// Product card in the original homepage style (.product-card in product-storytelling.css).
+// v2 product card (#28): ivory card; image and name link to the product page,
+// LIÊN HỆ opens the shared contact dialog (falls back to #contact without JS).
 interface Props {
-  product: { slug: string; title: string; image: string; alt: string; summary: string };
+  product: { slug: string; title: string; image: string; alt: string; summary: string; date?: string; order?: number };
   meta?: string;
   level?: 'h2' | 'h3';
-  action?: string;
+  badge?: string;
 }
-const { product, meta, level = 'h2', action = 'Xem chi tiết' } = Astro.props;
+const { product, meta, level = 'h3', badge } = Astro.props;
 const Heading = level;
 const href = `/products/${product.slug}/`;
 ---
-<article class="product-card">
-  <a class="product-card-link" href={href} aria-label={product.title}>
-    <div class="product-image"><img src={product.image} alt={product.alt} class="product-img" loading="lazy" /></div>
-    <div class="product-info">
-      {meta && <p class="product-meta">{meta}</p>}
-      <Heading class="product-name">{product.title}</Heading>
-      <p class="product-description">{product.summary}</p>
-    </div>
+<article class="v2-card" data-product={product.slug} data-order={product.order ?? 0} data-date={product.date ?? ''} data-title={product.title}>
+  {badge && <span class="v2-card__badge">{badge}</span>}
+  <a class="v2-card__media" href={href} tabindex="-1" aria-hidden="true">
+    <img src={product.image} alt="" loading="lazy" width="600" height="450" />
   </a>
-  <a class="card-action" href={href} tabindex="-1" aria-hidden="true">{action}</a>
+  <div class="v2-card__body">
+    {meta && <p class="v2-card__category">{meta}</p>}
+    <Heading class="v2-card__title"><a class="v2-card__link" href={href}>{product.title}</a></Heading>
+    <p class="v2-card__size">{product.summary}</p>
+    <a class="v2-btn v2-card__cta" href="#contact" role="button" data-contact={`${product.title} – ${product.summary}`} aria-label={`Liên hệ về ${product.title}`}>Liên hệ</a>
+  </div>
 </article>

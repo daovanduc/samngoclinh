@@ -1,0 +1,34 @@
+---
+// Shared LIÊN HỆ dialog (#28, decision #22). One per page; any element with
+// data-contact="<product name – size>" opens it. Without JS (or without
+// <dialog> support) the trigger's own href (#contact) is followed instead.
+import { hotline } from '../data/contact';
+---
+<dialog class="contact-dialog" id="contactDialog" aria-labelledby="contactDialogTitle" aria-describedby="contactDialogProduct">
+  <button class="contact-dialog__close" type="button" aria-label="Đóng" data-dialog-close>×</button>
+  <h2 class="contact-dialog__title" id="contactDialogTitle">Liên hệ tư vấn</h2>
+  <p class="contact-dialog__product" id="contactDialogProduct"></p>
+  <div class="contact-dialog__actions">
+    <a class="v2-btn" href={hotline.tel}>Gọi hotline {hotline.display}</a>
+    <a class="v2-btn v2-btn--zalo" href={hotline.zalo} target="_blank" rel="noopener">Chat Zalo</a>
+  </div>
+</dialog>
+<script>
+  const dialog = document.getElementById('contactDialog') as HTMLDialogElement | null;
+  const productLine = document.getElementById('contactDialogProduct');
+  let trigger: HTMLElement | null = null;
+  if (dialog && typeof dialog.showModal === 'function') {
+    document.addEventListener('click', (event) => {
+      const target = (event.target as Element).closest<HTMLElement>('[data-contact]');
+      if (!target) return;
+      event.preventDefault();
+      trigger = target;
+      if (productLine) productLine.textContent = `Sản phẩm: ${target.dataset.contact}`;
+      dialog.showModal();
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog || (event.target as Element).closest('[data-dialog-close]')) dialog.close();
+    });
+    dialog.addEventListener('close', () => trigger?.focus());
+  }
+</script>

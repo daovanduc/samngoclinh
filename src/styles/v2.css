@@ -236,3 +236,62 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
+
+/* ===================== Buttons (#28) ===================== */
+.v2-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; overflow: hidden; isolation: isolate;
+  min-height: 44px; padding: 10px 40px; border: 1px solid transparent; border-radius: var(--radius-pill);
+  background: var(--green-700); color: var(--card); font: 500 var(--fs-sm)/1.1 var(--font); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-soft), box-shadow var(--dur-fast), transform var(--dur-fast) var(--ease-soft);
+}
+.v2-btn:hover { background: var(--green-600); box-shadow: 0 0 0 1px var(--gold-500), 0 6px 18px rgba(212, 176, 106, .25); }
+.v2-btn:active { transform: scale(.97); }
+.v2-btn--gold { background: var(--gold-500); color: #14261b; font-weight: 600; }
+.v2-btn--gold:hover { background: var(--gold-400); }
+.v2-btn--outline { background: transparent; border-color: var(--gold-500); color: var(--gold-400); }
+.v2-btn--zalo { background: #0068ff; }
+.v2-btn--zalo:hover { background: #0057d6; box-shadow: none; }
+.v2-btn--lg { min-height: 52px; padding-inline: 64px; font-size: var(--fs-md); }
+
+/* ===================== Product card (#28) ===================== */
+.v2-grid { display: grid; gap: clamp(16px, 2.5vw, 36px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 992px) { .v2-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .v2-grid { grid-template-columns: minmax(0, 1fr); } }
+.v2-card {
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--card); color: var(--ink); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+.v2-card:hover, .v2-card:focus-within { transform: translateY(-6px); box-shadow: var(--shadow-card-hover); }
+.v2-card__badge {
+  position: absolute; top: 12px; left: 12px; z-index: 1; padding: 4px 10px; border-radius: var(--radius-pill);
+  background: var(--berry); color: var(--card); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 4px 10px rgba(0, 0, 0, .2);
+}
+.v2-card__media { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--green-800); }
+.v2-card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-slow) var(--ease-out); }
+.v2-card:hover .v2-card__media img { transform: scale(1.06); }
+.v2-card__body { display: flex; flex: 1; flex-direction: column; gap: 2px; padding: 18px 22px 22px; border-top: 1px solid #efe6d2; }
+.v2-card__category { margin: 0; color: var(--ink-soft); font-size: var(--fs-xs); }
+.v2-card__title { margin: 0; color: var(--green-700); font-size: var(--fs-md); font-weight: 700; line-height: 1.35; letter-spacing: 0; text-transform: none; }
+.v2-card__link { text-decoration: none; }
+.v2-card__link:hover { text-decoration: underline; text-decoration-color: var(--gold-500); text-underline-offset: 3px; }
+.v2-card__size { margin: 0 0 14px; color: var(--ink-soft); font-size: var(--fs-xs); }
+.v2-card__cta { align-self: center; margin-top: auto; padding-inline: 56px; }
+
+/* ===================== Contact dialog (#28) ===================== */
+.contact-dialog {
+  width: min(92vw, 420px); padding: 28px; border: 0; border-radius: var(--radius-card);
+  background: var(--card); color: var(--ink); box-shadow: 0 30px 60px rgba(0, 0, 0, .4);
+}
+.contact-dialog::backdrop { background: rgba(5, 20, 12, .6); backdrop-filter: blur(3px); }
+.contact-dialog[open] { animation: v2-pop var(--dur-base) var(--ease-out); }
+.contact-dialog__title { margin: 0 0 4px; color: var(--green-700); font-size: var(--fs-lg); }
+.contact-dialog__product { margin: 0 0 20px; color: var(--ink-soft); font-size: var(--fs-sm); }
+.contact-dialog__actions { display: grid; gap: 10px; }
+.contact-dialog__actions .v2-btn { width: 100%; padding-inline: 20px; }
+.contact-dialog__close {
+  position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: none; color: var(--ink-soft); font-size: 26px; line-height: 1; cursor: pointer;
+}
+.contact-dialog__close:hover { background: #f1ead8; }
+@keyframes v2-pop { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }

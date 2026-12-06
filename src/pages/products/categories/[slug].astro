@@ -26,7 +26,7 @@ const categoryProducts = productsForCategory(category.slug);
     </nav>
     <section aria-labelledby="category-title">
       {categoryProducts.length > 0
-        ? <div class="product-grid">{categoryProducts.map((product) => <ProductCard product={product} meta={category.title} />)}</div>
+        ? <div class="v2-grid">{categoryProducts.map((product) => <ProductCard product={product} meta={category.title} />)}</div>
         : <p class="empty-state">Sản phẩm của danh mục này sẽ được cập nhật trong thời gian tới.</p>}
     </section>
   </main>
