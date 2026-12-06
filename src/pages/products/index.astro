@@ -17,7 +17,7 @@ const categoryTitle = (slug: string) => categories.find((category) => category.s
       {categories.map((category) => <a href={`/products/categories/${category.slug}/`}>{category.title}</a>)}
     </nav>
     <section aria-labelledby="all-products-title">
-      <div class="product-grid">
+      <div class="v2-grid">
         {products.map((product) => <ProductCard product={product} meta={categoryTitle(product.category)} />)}
       </div>
     </section>

@@ -39,8 +39,8 @@ const relatedProducts = productsForCategory(product.category)
     </article>
     {relatedProducts.length > 0 && <section class="related-products" aria-labelledby="related-products-title">
       <h2 class="section-title centered" id="related-products-title">Sản phẩm cùng danh mục</h2>
-      <div class="product-grid">
-        {relatedProducts.map((relatedProduct) => <ProductCard product={relatedProduct} meta={category.title} level="h3" action="Xem sản phẩm" />)}
+      <div class="v2-grid">
+        {relatedProducts.map((relatedProduct) => <ProductCard product={relatedProduct} meta={category.title} />)}
       </div>
     </section>}
   </main>

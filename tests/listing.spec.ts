@@ -50,13 +50,13 @@ test('catalog cards lead to generated all-products, category, and product pages'
   await expect(page).toHaveURL(new RegExp(`${categoryPath}$`));
   await expect(page.getByRole('heading', { level: 1, name: sampleCategory.title, exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: sampleProduct.title, exact: true })).toBeVisible();
-  await page.locator(`.product-card-link[href="${productPath}"]`).click();
+  await page.locator(`.v2-card__link[href="${productPath}"]`).click();
   await expect(page).toHaveURL(new RegExp(`${productPath}$`));
   await expect(page.getByRole('heading', { level: 1, name: sampleProduct.title, exact: true })).toBeVisible();
 
   await page.goto('/products/');
   await expect(page.getByRole('heading', { name: 'Tất cả sản phẩm' })).toBeVisible();
-  const productLinks = await page.locator('.product-card-link').evaluateAll((links) =>
+  const productLinks = await page.locator('.v2-card__link').evaluateAll((links) =>
     links.map((link) => (link as HTMLAnchorElement).getAttribute('href')),
   );
   expect(productLinks).toHaveLength(publishedProducts.length);
@@ -69,7 +69,7 @@ test('catalog cards lead to generated all-products, category, and product pages'
 
 test('each product detail page offers contact and working related product links', async ({ page }) => {
   await page.goto('/products/');
-  const productHrefs = await page.locator('.product-card-link').evaluateAll((links) =>
+  const productHrefs = await page.locator('.v2-card__link').evaluateAll((links) =>
     links.map((link) => (link as HTMLAnchorElement).getAttribute('href')!),
   );
 
@@ -79,7 +79,7 @@ test('each product detail page offers contact and working related product links'
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('.product-detail-hero a[href^="tel:"]')).toBeVisible();
 
-    const relatedLinks = page.locator('.related-products .product-card-link');
+    const relatedLinks = page.locator('.related-products .v2-card__link');
     for (const relatedLink of await relatedLinks.all()) {
       const relatedHref = await relatedLink.getAttribute('href');
       expect(relatedHref).toMatch(/^\/products\/[a-z0-9-]+\/$/);
@@ -115,10 +115,10 @@ for (const viewport of [
 
     await page.goto(`/products/categories/${sampleCategory.slug}/`);
     await expect(page.getByRole('heading', { level: 1, name: sampleCategory.title, exact: true })).toBeVisible();
-    await expect(page.locator('.product-grid .product-card')).toHaveCount(productsInCategory(sampleCategory.slug).length);
-    const categoryColumns = await page.locator('.product-grid').evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
+    await expect(page.locator('.v2-grid .v2-card')).toHaveCount(productsInCategory(sampleCategory.slug).length);
+    const categoryColumns = await page.locator('.v2-grid').evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
     expect(categoryColumns).toBe(viewport.columns);
-    await page.locator('.product-card-link').first().click();
+    await page.locator('.v2-card__link').first().click();
     await expect(page.getByRole('heading', { level: 1, name: sampleProduct.title, exact: true })).toBeVisible();
     await expect(page.locator('.product-detail-hero .product-category')).toHaveText(categoryTitle(sampleProduct.category));
     await expect(page.locator('.product-detail-hero > img')).toBeVisible();
@@ -141,7 +141,7 @@ test('product detail pages never render empty optional sections', async ({ page 
       const text = (await section.innerText()).replace((await section.getByRole('heading', { level: 2 }).innerText()), '').trim();
       expect(text.length, `"${product.slug}" shows a heading without content`).toBeGreaterThan(0);
     }
-    for (const related of await page.locator('.related-products .product-card-link').all()) {
+    for (const related of await page.locator('.related-products .v2-card__link').all()) {
       const slug = (await related.getAttribute('href'))!.split('/').at(-2);
       expect(publishedProducts.find((item) => item.slug === slug)?.category, 'related products share the category').toBe(product.category);
     }
