@@ -24,23 +24,24 @@ test('sorting by featured, newest and name reorders cards and is kept in the URL
   await page.goto('/products/');
   const grid = page.locator('#catalogGrid .v2-card');
   const featured = publishedProducts.map((product) => product.slug);
-  expect(await grid.evaluateAll(order(''))).toEqual(featured);
-
-  await page.getByLabel('Sắp xếp theo:').selectOption('newest');
-  await expect(page).toHaveURL(/\?sort=newest$/);
   const newest = [...publishedProducts].sort((a, b) => b.date.localeCompare(a.date) || a.order - b.order).map((product) => product.slug);
-  await expect.poll(() => grid.evaluateAll(order(''))).toEqual(newest);
+  await expect(page.getByLabel('Sắp xếp theo:')).toHaveValue('newest');
+  expect(await grid.evaluateAll(order(''))).toEqual(newest);
+
+  await page.getByLabel('Sắp xếp theo:').selectOption('featured');
+  await expect(page).toHaveURL(/\?sort=featured$/);
+  await expect.poll(() => grid.evaluateAll(order(''))).toEqual(featured);
 
   await page.getByLabel('Sắp xếp theo:').selectOption('name');
   const collator = new Intl.Collator('vi', { sensitivity: 'base' });
   const byName = [...publishedProducts].sort((a, b) => collator.compare(a.title, b.title)).map((product) => product.slug);
   await expect.poll(() => grid.evaluateAll(order(''))).toEqual(byName);
 
-  await page.goto('/products/?sort=newest');
-  await expect(page.getByLabel('Sắp xếp theo:')).toHaveValue('newest');
-  expect(await grid.evaluateAll(order(''))).toEqual(newest);
+  await page.goto('/products/?sort=featured');
+  await expect(page.getByLabel('Sắp xếp theo:')).toHaveValue('featured');
+  expect(await grid.evaluateAll(order(''))).toEqual(featured);
 
-  await page.getByLabel('Sắp xếp theo:').selectOption('featured');
+  await page.getByLabel('Sắp xếp theo:').selectOption('newest');
   await expect(page).toHaveURL(/\/products\/$/);
 });
 
@@ -57,10 +58,11 @@ test('best sellers show owner-picked products with the Bán chạy badge', async
   }
 });
 
-test('without JavaScript the listing shows editor order', async ({ browser }) => {
+test('without JavaScript the listing shows the default newest-first order', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('/products/?sort=name');
-  expect(await page.locator('#catalogGrid .v2-card').evaluateAll(order(''))).toEqual(publishedProducts.map((product) => product.slug));
+  const newest = [...publishedProducts].sort((a, b) => b.date.localeCompare(a.date) || a.order - b.order).map((product) => product.slug);
+  expect(await page.locator('#catalogGrid .v2-card').evaluateAll(order(''))).toEqual(newest);
   await context.close();
 });

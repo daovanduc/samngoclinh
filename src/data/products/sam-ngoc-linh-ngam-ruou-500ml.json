@@ -1,10 +1,11 @@
 {
-  "title": "Sâm Ngọc Linh ngâm rượu 500ml",
+  "title": "Sâm Ngọc Linh ngâm rượu",
   "category": "sam-ngoc-linh",
-  "image": "/assets/images/product1.jpg",
-  "alt": "Sâm Ngọc Linh ngâm rượu",
-  "summary": "Hũ thủy tinh 500ml",
+  "image": "/assets/images/products/sam-ngoc-linh-ngam-ruou-500ml.jpg",
+  "alt": "Bình Sâm Ngọc Linh ngâm rượu Thảo Nguyên",
+  "summary": "Bình thủy tinh 500ml",
   "date": "2026-10-05",
   "order": 2,
-  "archived": false
+  "archived": false,
+  "scene_image": "/assets/images/products/sam-ngoc-linh-ngam-ruou-500ml-scene.jpg"
 }

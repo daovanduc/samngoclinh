@@ -4,12 +4,11 @@
 // certificates, store contact (recipes / values remain available).
 import SiteLayout from '../layouts/SiteLayout.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import ProductCard from '../components/ProductCard.astro';
 import { categories, products } from '../data/catalog';
 import page from '../data/pages/home.json';
 import { hotline } from '../data/contact';
 
-type Slide = { image: string; alt: string; caption?: string };
+type Slide = { image: string; alt: string; has_text?: boolean };
 type Item = { icon?: string; title: string; body?: string };
 type Certificate = { image: string; alt: string; caption?: string };
 type Section = {
@@ -30,16 +29,18 @@ const pick = <T extends { slug: string }>(all: T[], slugs: string[] = []) =>
   description={hero?.body || 'Sâm Ngọc Linh và dược liệu quý từ núi rừng Việt Nam.'}
   image={hero?.slides?.[0]?.image}
   footer={!hasContact}
+  background="home"
 >
   <main class="home shell-container">
     {sections.map((section, sectionIndex) => {
       if (section.type === 'hero') {
         const slides = section.slides?.length ? section.slides : [{ image: '/assets/images/hero-background.jpg', alt: '' }];
         return (
-          <section class="home-hero" data-page-section="hero" aria-roledescription="carousel" aria-label={section.title} data-carousel>
+          <section class:list={['home-hero', slides[0]?.has_text && 'is-text-slide']} data-page-section="hero" aria-roledescription="carousel" aria-label={section.title} data-carousel>
             <div class="home-hero__slides">
               {slides.map((slide, index) => (
-                <figure class:list={['home-hero__slide', index === 0 && 'is-active']} aria-roledescription="slide" aria-label={`${index + 1} / ${slides.length}`} aria-hidden={index === 0 ? undefined : 'true'}>
+                <figure class:list={['home-hero__slide', index === 0 && 'is-active', slide.has_text && 'home-hero__slide--text']} data-has-text={slide.has_text ? 'true' : undefined} aria-roledescription="slide" aria-label={`${index + 1} / ${slides.length}`} aria-hidden={index === 0 ? undefined : 'true'}>
+                  {slide.has_text && <img class="home-hero__backdrop" src={slide.image} alt="" aria-hidden="true" loading="lazy" />}
                   <img src={slide.image} alt={slide.alt} loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : undefined} width="1440" height="440" />
                 </figure>
               ))}
@@ -72,7 +73,7 @@ const pick = <T extends { slug: string }>(all: T[], slugs: string[] = []) =>
             <div class="v2-grid">
               {picked.map((category) => (
                 <article class="quick-card">
-                  <img src={category.image} alt={category.alt} loading="lazy" width="120" height="120" />
+                  <img class:list={[!category.icon && 'is-photo']} src={category.icon || category.image} alt={category.alt} loading="lazy" width="200" height="120" />
                   <h3 class="quick-card__title">{category.title}</h3>
                   <a class="v2-btn quick-card__btn" href={`/products/categories/${category.slug}/`} aria-label={`Xem thêm ${category.title}`}>Xem thêm</a>
                 </article>
@@ -89,7 +90,15 @@ const pick = <T extends { slug: string }>(all: T[], slugs: string[] = []) =>
             <h2 class="section-heading" id={`home-s${sectionIndex}`}>{section.title}</h2>
             {section.body && <p class="section-description">{section.body}</p>}
             <div class="v2-grid">
-              {picked.map((product) => <ProductCard product={product} meta={categoryTitle(product.category)} />)}
+              {picked.map((product) => (
+                <article class="mini-card" data-product={product.slug}>
+                  <a class="mini-card__media" href={`/products/${product.slug}/`} tabindex="-1" aria-hidden="true">
+                    <img src={product.image} alt="" loading="lazy" width="300" height="300" />
+                  </a>
+                  <h3 class="mini-card__title"><a href={`/products/${product.slug}/`}>{product.title}</a></h3>
+                  <a class="v2-btn mini-card__btn" href={`/products/${product.slug}/`} aria-label={`Xem thêm ${product.title}`}>Xem thêm</a>
+                </article>
+              ))}
             </div>
             <p class="home-section__more"><a class="v2-btn v2-btn--outline" href="/products/">Xem tất cả sản phẩm</a></p>
           </section>
@@ -151,6 +160,7 @@ const pick = <T extends { slug: string }>(all: T[], slugs: string[] = []) =>
     let timer: number | undefined;
     const show = (next: number) => {
       index = (next + slides.length) % slides.length;
+      carousel.classList.toggle('is-text-slide', slides[index].dataset.hasText === 'true');
       slides.forEach((slide, i) => {
         slide.classList.toggle('is-active', i === index);
         if (i === index) slide.removeAttribute('aria-hidden'); else slide.setAttribute('aria-hidden', 'true');

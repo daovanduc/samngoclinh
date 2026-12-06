@@ -1,9 +1,9 @@
 {
-  "title": "Sâm Ngọc Linh ngâm mật ong 500ml đức",
+  "title": "Sâm Ngọc Linh ngâm mật ong",
   "category": "sam-ngoc-linh",
-  "image": "/assets/images/product2.jpg",
-  "alt": "Hũ sâm Ngọc Linh ngâm mật ong đức",
-  "summary": "Hũ thủy tinh 500ml đức",
+  "image": "/assets/images/products/sam-ngoc-linh-ngam-mat-ong-500ml.jpg",
+  "alt": "Hũ Sâm Ngọc Linh ngâm mật ong Thảo Nguyên 500ml",
+  "summary": "Hũ thủy tinh 500ml",
   "date": "2026-10-01",
   "order": 1,
   "archived": false,
@@ -15,5 +15,6 @@
   ],
   "recommended_users": "Người muốn bồi bổ sức khỏe, người thường xuyên mệt mỏi, căng thẳng, làm việc trí óc cường độ cao.",
   "directions": "Hoà 1–2 thìa cà phê sâm ngâm mật ong với 150–200ml nước ấm (khoảng 50–60°C).\nNên dùng vào buổi sáng, trước khi ăn 30–60 phút.",
-  "usage_notes": "Không dùng chung với thuốc tây vì có thể gây tương tác.\nTham khảo ý kiến bác sĩ trước khi dùng, đặc biệt nếu đang có bệnh hoặc đang dùng thuốc."
+  "usage_notes": "Không dùng chung với thuốc tây vì có thể gây tương tác.\nTham khảo ý kiến bác sĩ trước khi dùng, đặc biệt nếu đang có bệnh hoặc đang dùng thuốc.",
+  "scene_image": "/assets/images/products/sam-ngoc-linh-ngam-mat-ong-500ml-scene.jpg"
 }

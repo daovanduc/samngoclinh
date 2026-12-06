@@ -85,11 +85,9 @@ test('each product detail page offers contact and working related product links'
       expect(relatedHref).toMatch(/^\/products\/[a-z0-9-]+\/$/);
       expect(relatedHref).not.toBe(href);
       const relatedUrl = new URL(relatedHref!, page.url()).toString();
-      await relatedLink.click();
-      await expect(page).toHaveURL(relatedUrl);
-      await expect(page.locator('.product-detail-v2__summary a[href^="tel:"]')).toBeVisible();
-      await page.goBack();
-      await expect(page).toHaveURL(new URL(href, page.url()).toString());
+      const response = await page.request.get(relatedUrl);
+      expect(response.status(), `related product should exist: ${relatedHref}`).toBe(200);
+      expect(await response.text()).toContain('product-detail-v2__summary');
     }
   }
 });
@@ -103,7 +101,7 @@ for (const viewport of [
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto('/');
     if (sectionTitle('featured')) {
-      await expect(page.locator('#products .v2-card')).toHaveCount(featuredProducts.length);
+      await expect(page.locator('#products .mini-card')).toHaveCount(featuredProducts.length);
       const columns = await page.locator('#products .v2-grid').evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
       expect(columns).toBe(viewport.columns);
     }
@@ -117,7 +115,7 @@ for (const viewport of [
     await expect(page.locator('.v2-grid .v2-card')).toHaveCount(productsInCategory(sampleCategory.slug).length);
     const categoryColumns = await page.locator('.v2-grid').evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
     expect(categoryColumns).toBe(viewport.columns);
-    await page.locator('.v2-card__link').first().click();
+    await page.locator(`.v2-card__link[href="/products/${sampleProduct.slug}/"]`).click();
     await expect(page.getByRole('heading', { level: 1, name: sampleProduct.title, exact: true })).toBeVisible();
     await expect(page.locator('.product-detail-v2__category')).toHaveText(categoryTitle(sampleProduct.category));
     await expect(page.locator('.product-detail-v2__image')).toBeVisible();

@@ -34,6 +34,7 @@ collections:
     fields:
       - { label: Name, name: title, widget: string }
       - { label: Category image, name: image, widget: image }
+      - { label: Cut-out icon (Xem nhanh card), name: icon, widget: image, required: false, hint: 'PNG nền trong suốt, dùng cho thẻ Xem nhanh trên trang chủ.' }
       - { label: Image description, name: alt, widget: string }
       - { label: Description, name: description, widget: text, required: false }
       - { label: Display order, name: order, widget: number, value_type: int, min: 0, default: 0 }
@@ -65,7 +66,8 @@ collections:
         search_fields: [title]
         display_fields: [title]
         value_field: "{{slug}}"
-      - { label: Product image, name: image, widget: image }
+      - { label: Product image (white background), name: image, widget: image, hint: 'Ảnh nền trắng, vuông, dùng cho thẻ sản phẩm.' }
+      - { label: Detail image (optional), name: scene_image, widget: image, required: false, hint: 'Ảnh phong cảnh cho trang chi tiết; để trống sẽ dùng ảnh nền trắng.' }
       - { label: Image description, name: alt, widget: string }
       - { label: Package size or card summary, name: summary, widget: string }
       - { label: Publication date, name: date, widget: datetime, time_format: false, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", hint: 'Dùng cho sắp xếp "Mới nhất".' }
@@ -102,7 +104,8 @@ collections:
       - { label: Publication date, name: date, widget: datetime, time_format: false, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY" }
       - { label: Summary, name: summary, widget: text }
       - { label: Card image (list page), name: image, widget: image, required: false }
-      - { label: Banner image, name: banner, widget: image, required: false, hint: 'Ảnh ngang lớn ở đầu bài; để trống sẽ dùng ảnh thẻ.' }
+      - { label: Banner image, name: banner, widget: image, required: false, hint: 'Ảnh ngang lớn ở đầu bài (tỉ lệ 2:1); để trống sẽ dùng ảnh thẻ.' }
+      - { label: Banner already contains the title, name: banner_has_text, widget: boolean, default: false, required: false, hint: 'Bật nếu banner đã in sẵn tiêu đề để không bị lặp chữ.' }
       - label: Content blocks
         name: blocks
         widget: list
@@ -166,6 +169,7 @@ collections:
                     fields:
                       - { label: Image, name: image, widget: image }
                       - { label: Image description, name: alt, widget: string }
+                      - { label: Image already contains text, name: has_text, widget: boolean, default: false, required: false, hint: 'Bật nếu ảnh banner đã in sẵn chữ: trang sẽ hiện trọn ảnh và ẩn tiêu đề, nút.' }
               - label: Quick category cards
                 name: categories
                 widget: object
