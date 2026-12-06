@@ -1,0 +1,23 @@
+# Admin server for the self-hosted site (#48, #50). Installed by deploy/setup.sh.
+[Unit]
+Description=Thao Nguyen site admin (/admin)
+After=network.target
+
+[Service]
+Type=simple
+User=samngoclinh
+Group=samngoclinh
+WorkingDirectory=SITE_ROOT/app
+EnvironmentFile=/etc/samngoclinh.env
+ExecStart=/usr/local/bin/node server/index.mjs
+Restart=on-failure
+RestartSec=3
+# Hardening: the service can only write its own folder.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=SITE_ROOT
+
+[Install]
+WantedBy=multi-user.target

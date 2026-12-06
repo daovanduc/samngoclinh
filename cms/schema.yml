@@ -1,4 +1,4 @@
-# Content schema for the self-hosted admin (#47, #48).
+# Content schema for the self-hosted admin (#48): collections, fields and Vietnamese labels the admin forms are built from.
 # Formerly the Decap CMS config: collections, fields, hints and section types are unchanged.
 # Widgets used: string, text, markdown, number, boolean, datetime, select, image, relation, list (strings / fields / types), object.
 media_folder: public/assets/images/uploads
@@ -10,8 +10,8 @@ slug:
 
 collections:
   - name: categories
-    label: Product categories
-    label_singular: Product category
+    label: Danh mục sản phẩm
+    label_singular: Danh mục
     folder: src/data/categories
     create: true
     extension: json
@@ -19,25 +19,25 @@ collections:
     slug: "{{slug}}"
     sortable_fields:
       - field: order
-        label: Display order
+        label: Thứ tự hiển thị
         default_sort: asc
       - title
     view_filters:
-      - label: Archived
+      - label: Ẩn (lưu trữ)
         field: archived
         pattern: true
     fields:
-      - { label: Name, name: title, widget: string }
-      - { label: Category image, name: image, widget: image }
-      - { label: Cut-out icon (Xem nhanh card), name: icon, widget: image, required: false, hint: 'PNG nền trong suốt, dùng cho thẻ Xem nhanh trên trang chủ.' }
-      - { label: Image description, name: alt, widget: string }
-      - { label: Description, name: description, widget: text, required: false }
-      - { label: Display order, name: order, widget: number, value_type: int, min: 0, default: 0 }
-      - { label: Archived, name: archived, widget: boolean, default: false, required: false }
+      - { label: Tên, name: title, widget: string }
+      - { label: Ảnh danh mục, name: image, widget: image }
+      - { label: Icon tách nền (thẻ Xem nhanh), name: icon, widget: image, required: false, hint: 'PNG nền trong suốt, dùng cho thẻ Xem nhanh trên trang chủ.' }
+      - { label: Mô tả ảnh (alt), name: alt, widget: string }
+      - { label: Mô tả, name: description, widget: text, required: false }
+      - { label: Thứ tự hiển thị, name: order, widget: number, value_type: int, min: 0, default: 0 }
+      - { label: Ẩn (lưu trữ), name: archived, widget: boolean, default: false, required: false }
 
   - name: products
-    label: Products
-    label_singular: Product
+    label: Sản phẩm
+    label_singular: Sản phẩm
     folder: src/data/products
     create: true
     extension: json
@@ -45,36 +45,36 @@ collections:
     slug: "{{slug}}"
     sortable_fields:
       - field: order
-        label: Display order
+        label: Thứ tự hiển thị
         default_sort: asc
       - title
     view_filters:
-      - label: Archived
+      - label: Ẩn (lưu trữ)
         field: archived
         pattern: true
     fields:
-      - { label: Name, name: title, widget: string }
-      - label: Primary category
+      - { label: Tên, name: title, widget: string }
+      - label: Danh mục chính
         name: category
         widget: relation
         collection: categories
         search_fields: [title]
         display_fields: [title]
         value_field: "{{slug}}"
-      - { label: Product image (white background), name: image, widget: image, hint: 'Ảnh nền trắng, vuông, dùng cho thẻ sản phẩm.' }
-      - { label: Detail image (optional), name: scene_image, widget: image, required: false, hint: 'Ảnh phong cảnh cho trang chi tiết; để trống sẽ dùng ảnh nền trắng.' }
-      - { label: Image description, name: alt, widget: string }
-      - { label: Package size or card summary, name: summary, widget: string }
-      - { label: Publication date, name: date, widget: datetime, time_format: false, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", hint: 'Dùng cho sắp xếp "Mới nhất".' }
-      - { label: Description, name: description, widget: text, required: false }
-      - { label: Product information, name: product_info, widget: markdown, required: false }
-      - { label: Benefits (Công dụng), name: benefits, widget: list, required: false, hint: 'Không ghi công dụng phòng hoặc chữa bệnh (ví dụ ung thư, tim mạch). Trang luôn hiện câu: Sản phẩm này không phải là thuốc…' }
-      - { label: Recommended users (Khuyên dùng), name: recommended_users, widget: markdown, required: false, hint: 'Mô tả đối tượng phù hợp; không nêu tên bệnh như một công dụng chữa trị.' }
-      - { label: Directions, name: directions, widget: markdown, required: false }
-      - { label: Usage notes, name: usage_notes, widget: markdown, required: false }
-      - { label: Related products (optional override), name: related, widget: relation, collection: products, search_fields: [title], value_field: '{{slug}}', display_fields: [title], multiple: true, required: false, hint: 'Để trống để tự lấy tối đa 3 sản phẩm cùng danh mục.' }
-      - { label: Display order, name: order, widget: number, value_type: int, min: 0, default: 0 }
-      - { label: Archived, name: archived, widget: boolean, default: false, required: false }
+      - { label: Ảnh sản phẩm (nền trắng), name: image, widget: image, hint: 'Ảnh nền trắng, vuông, dùng cho thẻ sản phẩm.' }
+      - { label: Ảnh trang chi tiết (tuỳ chọn), name: scene_image, widget: image, required: false, hint: 'Ảnh phong cảnh cho trang chi tiết; để trống sẽ dùng ảnh nền trắng.' }
+      - { label: Mô tả ảnh (alt), name: alt, widget: string }
+      - { label: Quy cách / tóm tắt trên thẻ, name: summary, widget: string }
+      - { label: Ngày đăng, name: date, widget: datetime, time_format: false, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", hint: 'Dùng cho sắp xếp "Mới nhất".' }
+      - { label: Mô tả, name: description, widget: text, required: false }
+      - { label: Thông tin sản phẩm, name: product_info, widget: markdown, required: false }
+      - { label: Công dụng, name: benefits, widget: list, required: false, hint: 'Không ghi công dụng phòng hoặc chữa bệnh (ví dụ ung thư, tim mạch). Trang luôn hiện câu: Sản phẩm này không phải là thuốc…' }
+      - { label: Khuyên dùng, name: recommended_users, widget: markdown, required: false, hint: 'Mô tả đối tượng phù hợp; không nêu tên bệnh như một công dụng chữa trị.' }
+      - { label: Hướng dẫn sử dụng, name: directions, widget: markdown, required: false }
+      - { label: Lưu ý khi dùng, name: usage_notes, widget: markdown, required: false }
+      - { label: Sản phẩm liên quan (tuỳ chọn), name: related, widget: relation, collection: products, search_fields: [title], value_field: '{{slug}}', display_fields: [title], multiple: true, required: false, hint: 'Để trống để tự lấy tối đa 3 sản phẩm cùng danh mục.' }
+      - { label: Thứ tự hiển thị, name: order, widget: number, value_type: int, min: 0, default: 0 }
+      - { label: Ẩn (lưu trữ), name: archived, widget: boolean, default: false, required: false }
 
   - name: news
     label: Nhật ký Ngọc Linh
@@ -90,210 +90,198 @@ collections:
       - date
       - title
     view_filters:
-      - label: Archived
+      - label: Ẩn (lưu trữ)
         field: archived
         pattern: true
     fields:
-      - { label: Title, name: title, widget: string }
-      - { label: Slug, name: slug, widget: string, hint: "Use a unique URL-friendly value, for example hanh-trinh-ngoc-linh." }
-      - { label: Publication date, name: date, widget: datetime, time_format: false, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY" }
-      - { label: Summary, name: summary, widget: text }
-      - { label: Card image (list page), name: image, widget: image, required: false }
-      - { label: Banner image, name: banner, widget: image, required: false, hint: 'Ảnh ngang lớn ở đầu bài (tỉ lệ 2:1); để trống sẽ dùng ảnh thẻ.' }
-      - { label: Banner already contains the title, name: banner_has_text, widget: boolean, default: false, required: false, hint: 'Bật nếu banner đã in sẵn tiêu đề để không bị lặp chữ.' }
-      - label: Content blocks
+      - { label: Tiêu đề, name: title, widget: string }
+      - { label: Đường dẫn (slug), name: slug, widget: string, required: false, hint: "Để trống sẽ tự tạo từ tiêu đề. Chỉ gồm chữ thường không dấu, số và gạch ngang, ví dụ hanh-trinh-ngoc-linh. Không đổi được sau khi tạo." }
+      - { label: Ngày đăng, name: date, widget: datetime, time_format: false, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY" }
+      - { label: Tóm tắt, name: summary, widget: text }
+      - { label: Ảnh thẻ (trang danh sách), name: image, widget: image, required: false }
+      - { label: Ảnh banner, name: banner, widget: image, required: false, hint: 'Ảnh ngang lớn ở đầu bài (tỉ lệ 2:1); để trống sẽ dùng ảnh thẻ.' }
+      - { label: Banner đã có sẵn tiêu đề, name: banner_has_text, widget: boolean, default: false, required: false, hint: 'Bật nếu banner đã in sẵn tiêu đề để không bị lặp chữ.' }
+      - label: Các khối nội dung
         name: blocks
         widget: list
         min: 1
-        label_singular: block
+        label_singular: khối
         types:
-          - label: Text
+          - label: Nội dung
             name: text
             widget: object
             summary: '{{fields.body | truncate(60)}}'
             fields:
-              - { label: Text, name: body, widget: text, hint: 'Để một dòng trống giữa các đoạn.' }
-          - label: Image + text
+              - { label: Nội dung, name: body, widget: text, hint: 'Để một dòng trống giữa các đoạn.' }
+          - label: Ảnh + chữ
             name: image_text
             widget: object
             summary: '{{fields.heading}}'
             fields:
-              - { label: Image side, name: side, widget: select, options: [{ label: Ảnh bên phải, value: right }, { label: Ảnh bên trái, value: left }], default: right }
-              - { label: Image, name: image, widget: image }
-              - { label: Image description, name: alt, widget: string }
-              - { label: Heading, name: heading, widget: string, required: false }
-              - { label: Text, name: body, widget: text }
-          - label: Full-width image
+              - { label: Vị trí ảnh, name: side, widget: select, options: [{ label: Ảnh bên phải, value: right }, { label: Ảnh bên trái, value: left }], default: right }
+              - { label: Ảnh, name: image, widget: image }
+              - { label: Mô tả ảnh (alt), name: alt, widget: string }
+              - { label: Tiêu đề, name: heading, widget: string, required: false }
+              - { label: Nội dung, name: body, widget: text }
+          - label: Ảnh toàn chiều ngang
             name: image
             widget: object
             summary: '{{fields.alt}}'
             fields:
-              - { label: Image, name: image, widget: image }
-              - { label: Image description, name: alt, widget: string }
-              - { label: Caption, name: caption, widget: string, required: false }
-      - { label: Display order, name: order, widget: number, value_type: int, min: 0, default: 0 }
-      - { label: Archived, name: archived, widget: boolean, default: false, required: false }
+              - { label: Ảnh, name: image, widget: image }
+              - { label: Mô tả ảnh (alt), name: alt, widget: string }
+              - { label: Chú thích ảnh, name: caption, widget: string, required: false }
+      - { label: Thứ tự hiển thị, name: order, widget: number, value_type: int, min: 0, default: 0 }
+      - { label: Ẩn (lưu trữ), name: archived, widget: boolean, default: false, required: false }
   - name: pages
-    label: Pages
+    label: Trang
     files:
       - name: home-page
-        label: Trang chủ (homepage)
+        label: Trang chủ
         file: src/data/pages/home.json
         preview_path: /
         fields:
-          - label: Page sections
+          - label: Các phần của trang
             name: sections
             widget: list
-            label_singular: section
+            label_singular: phần
             summary: '{{fields.title}} · {{type}}'
             types:
-              - label: Hero carousel
+              - label: Banner trình chiếu
                 name: hero
                 widget: object
                 fields:
-                  - { label: Heading, name: title, widget: string }
-                  - { label: Supporting text, name: body, widget: text }
-                  - { label: Button text, name: cta_label, widget: string, required: false, default: Xem sản phẩm }
-                  - { label: Button link, name: cta_link, widget: string, required: false, default: /products/, hint: 'Đường dẫn trong site, ví dụ /products/ hoặc /products/categories/sam-ngoc-linh/' }
-                  - label: Slides
+                  - { label: Tiêu đề, name: title, widget: string }
+                  - { label: Đoạn mô tả, name: body, widget: text }
+                  - { label: Chữ trên nút, name: cta_label, widget: string, required: false, default: Xem sản phẩm }
+                  - { label: Link của nút, name: cta_link, widget: string, required: false, default: /products/, hint: 'Đường dẫn trong site, ví dụ /products/ hoặc /products/categories/sam-ngoc-linh/' }
+                  - label: Các slide
                     name: slides
                     widget: list
                     min: 1
                     summary: '{{fields.alt}}'
                     hint: 'Dùng ảnh ngang, không có chữ in sẵn (tối thiểu 1600px).'
                     fields:
-                      - { label: Image, name: image, widget: image }
-                      - { label: Image description, name: alt, widget: string }
-                      - { label: Image already contains text, name: has_text, widget: boolean, default: false, required: false, hint: 'Bật nếu ảnh banner đã in sẵn chữ: trang sẽ hiện trọn ảnh và ẩn tiêu đề, nút.' }
-              - label: Quick category cards
+                      - { label: Ảnh, name: image, widget: image }
+                      - { label: Mô tả ảnh (alt), name: alt, widget: string }
+                      - { label: Ảnh đã có sẵn chữ, name: has_text, widget: boolean, default: false, required: false, hint: 'Bật nếu ảnh banner đã in sẵn chữ: trang sẽ hiện trọn ảnh và ẩn tiêu đề, nút.' }
+              - label: Thẻ Xem nhanh danh mục
                 name: categories
                 widget: object
                 fields:
-                  - { label: Section title, name: title, widget: string, default: Xem nhanh thông tin sản phẩm }
-                  - { label: Supporting text, name: body, widget: text, required: false }
-                  - { label: Categories, name: categories, widget: relation, collection: categories, search_fields: [title], value_field: '{{slug}}', display_fields: [title], multiple: true, required: false, hint: 'Để trống để hiện 3 danh mục đầu tiên.' }
-              - label: Featured products
+                  - { label: Tiêu đề phần, name: title, widget: string, default: Xem nhanh thông tin sản phẩm }
+                  - { label: Đoạn mô tả, name: body, widget: text, required: false }
+                  - { label: Danh mục, name: categories, widget: relation, collection: categories, search_fields: [title], value_field: '{{slug}}', display_fields: [title], multiple: true, required: false, hint: 'Để trống để hiện 3 danh mục đầu tiên.' }
+              - label: Sản phẩm nổi bật
                 name: featured
                 widget: object
                 fields:
-                  - { label: Section title, name: title, widget: string, default: Sản phẩm nổi bật }
-                  - { label: Supporting text, name: body, widget: text, required: false }
-                  - { label: Products (in display order), name: products, widget: relation, collection: products, search_fields: [title], value_field: '{{slug}}', display_fields: [title], multiple: true, required: false, hint: 'Để trống để hiện 3 sản phẩm đầu tiên.' }
-              - label: Certificates
+                  - { label: Tiêu đề phần, name: title, widget: string, default: Sản phẩm nổi bật }
+                  - { label: Đoạn mô tả, name: body, widget: text, required: false }
+                  - { label: Sản phẩm (theo thứ tự hiển thị), name: products, widget: relation, collection: products, search_fields: [title], value_field: '{{slug}}', display_fields: [title], multiple: true, required: false, hint: 'Để trống để hiện 3 sản phẩm đầu tiên.' }
+              - label: Chứng nhận
                 name: certificates
                 widget: object
                 fields:
-                  - { label: Section title, name: title, widget: string }
-                  - { label: Supporting text, name: body, widget: text, required: false }
-                  - label: Certificates
+                  - { label: Tiêu đề phần, name: title, widget: string }
+                  - { label: Đoạn mô tả, name: body, widget: text, required: false }
+                  - label: Chứng nhận
                     name: items
                     widget: list
                     required: false
                     summary: '{{fields.caption}}'
                     fields:
-                      - { label: Image, name: image, widget: image }
-                      - { label: Image description, name: alt, widget: string }
-                      - { label: Caption, name: caption, widget: string, required: false }
-              - label: Recipes (Công thức)
+                      - { label: Ảnh, name: image, widget: image }
+                      - { label: Mô tả ảnh (alt), name: alt, widget: string }
+                      - { label: Chú thích ảnh, name: caption, widget: string, required: false }
+              - label: Công thức
                 name: recipes
                 widget: object
                 fields:
-                  - { label: Section title, name: title, widget: string }
-                  - { label: Supporting text, name: body, widget: text, required: false }
-                  - label: Brand values (Giá trị cốt lõi)
-                name: values
-                widget: object
-                fields:
-                  - { label: Section title, name: title, widget: string }
-                  - { label: Supporting text, name: body, widget: text, required: false }
-                  - label: Recipes (Công thức)
-                name: recipes
-                widget: object
-                fields:
-                  - { label: Section title, name: title, widget: string }
-                  - { label: Supporting text, name: body, widget: text, required: false }
-                  - label: Cards
+                  - { label: Tiêu đề phần, name: title, widget: string }
+                  - { label: Đoạn mô tả, name: body, widget: text, required: false }
+                  - label: Các thẻ
                     name: items
                     widget: list
                     summary: '{{fields.title}}'
                     fields:
-                      - { label: Title, name: title, widget: string }
-                      - { label: Text, name: body, widget: text, required: false }
-              - label: Brand values (Giá trị cốt lõi)
+                      - { label: Tiêu đề, name: title, widget: string }
+                      - { label: Nội dung, name: body, widget: text, required: false }
+              - label: Giá trị cốt lõi
                 name: values
                 widget: object
                 fields:
-                  - { label: Section title, name: title, widget: string }
-                  - { label: Supporting text, name: body, widget: text, required: false }
-                  - label: Cards
+                  - { label: Tiêu đề phần, name: title, widget: string }
+                  - { label: Đoạn mô tả, name: body, widget: text, required: false }
+                  - label: Các thẻ
                     name: items
                     widget: list
                     summary: '{{fields.icon}} {{fields.title}}'
                     fields:
                       - { label: Icon (emoji), name: icon, widget: string, required: false }
-                      - { label: Title, name: title, widget: string }
-                      - { label: Text, name: body, widget: text, required: false }
-              - label: Store & contact
+                      - { label: Tiêu đề, name: title, widget: string }
+                      - { label: Nội dung, name: body, widget: text, required: false }
+              - label: Cửa hàng & liên hệ
                 name: contact
                 widget: object
                 fields:
-                  - { label: Section title, name: title, widget: string }
-                  - { label: Store and contact details, name: body, widget: text }
+                  - { label: Tiêu đề phần, name: title, widget: string }
+                  - { label: Thông tin cửa hàng, liên hệ, name: body, widget: text }
       - name: products-page
         label: Trang Sản phẩm (/products)
         file: src/data/pages/products.json
         preview_path: /products/
         fields:
-          - label: Page sections
+          - label: Các phần của trang
             name: sections
             widget: list
-            label_singular: section
+            label_singular: phần
             summary: '{{fields.title}} · {{type}}'
             types:
-              - label: All products
+              - label: Tất cả sản phẩm
                 name: catalog
                 widget: object
                 fields:
-                  - { label: Page title, name: title, widget: string, default: Tất cả sản phẩm }
-                  - { label: Supporting text, name: body, widget: text, required: false }
-              - label: Best sellers
+                  - { label: Tiêu đề trang, name: title, widget: string, default: Tất cả sản phẩm }
+                  - { label: Đoạn mô tả, name: body, widget: text, required: false }
+              - label: Sản phẩm bán chạy
                 name: bestsellers
                 widget: object
                 fields:
-                  - { label: Section title, name: title, widget: string, default: Sản phẩm bán chạy }
-                  - { label: Supporting text, name: body, widget: text, required: false }
-                  - { label: Products (in display order), name: products, widget: relation, collection: products, search_fields: [title], value_field: '{{slug}}', display_fields: [title], multiple: true }
+                  - { label: Tiêu đề phần, name: title, widget: string, default: Sản phẩm bán chạy }
+                  - { label: Đoạn mô tả, name: body, widget: text, required: false }
+                  - { label: Sản phẩm (theo thứ tự hiển thị), name: products, widget: relation, collection: products, search_fields: [title], value_field: '{{slug}}', display_fields: [title], multiple: true }
       - name: about-page
         label: Trang Giới thiệu (/gioi-thieu)
         file: src/data/pages/about.json
         preview_path: /gioi-thieu/
         fields:
-          - label: Page sections
+          - label: Các phần của trang
             name: sections
             widget: list
-            label_singular: section
+            label_singular: phần
             summary: '{{fields.title}} · {{type}}'
             types:
-              - label: Hero
+              - label: Banner đầu trang
                 name: hero
                 widget: object
                 fields:
-                  - { label: Heading, name: title, widget: string }
-                  - { label: Supporting text, name: body, widget: text, required: false }
-                  - { label: Image, name: image, widget: image, required: false }
-                  - { label: Image description, name: alt, widget: string, required: false }
-              - label: Image + text
+                  - { label: Tiêu đề, name: title, widget: string }
+                  - { label: Đoạn mô tả, name: body, widget: text, required: false }
+                  - { label: Ảnh, name: image, widget: image, required: false }
+                  - { label: Mô tả ảnh (alt), name: alt, widget: string, required: false }
+              - label: Ảnh + chữ
                 name: image_text
                 widget: object
                 fields:
-                  - { label: Heading, name: title, widget: string }
-                  - { label: Text, name: body, widget: text }
-                  - { label: Image, name: image, widget: image }
-                  - { label: Image description, name: alt, widget: string }
-                  - { label: Image side, name: side, widget: select, options: [{ label: Ảnh bên phải, value: right }, { label: Ảnh bên trái, value: left }], default: right }
-              - label: Text
+                  - { label: Tiêu đề, name: title, widget: string }
+                  - { label: Nội dung, name: body, widget: text }
+                  - { label: Ảnh, name: image, widget: image }
+                  - { label: Mô tả ảnh (alt), name: alt, widget: string }
+                  - { label: Vị trí ảnh, name: side, widget: select, options: [{ label: Ảnh bên phải, value: right }, { label: Ảnh bên trái, value: left }], default: right }
+              - label: Nội dung
                 name: text
                 widget: object
                 fields:
-                  - { label: Heading, name: title, widget: string }
-                  - { label: Text, name: body, widget: text }
+                  - { label: Tiêu đề, name: title, widget: string }
+                  - { label: Nội dung, name: body, widget: text }

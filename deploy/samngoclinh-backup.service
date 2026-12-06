@@ -1,0 +1,16 @@
+# Nightly backup (#49): content, uploads and a git bundle into SITE_ROOT/state/backups (keeps 30).
+[Unit]
+Description=Thao Nguyen site backup
+
+[Service]
+Type=oneshot
+User=samngoclinh
+Group=samngoclinh
+WorkingDirectory=SITE_ROOT/app
+EnvironmentFile=/etc/samngoclinh.env
+ExecStart=/usr/local/bin/node server/cli.mjs backup
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=SITE_ROOT

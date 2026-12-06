@@ -1,6 +1,6 @@
 # Thảo Nguyên site
 
-This repository builds a static product catalog and news site with Astro. The site pages are generated from JSON files in `src/data`; visitors do not need a database or a CMS API at runtime. Decap CMS is the editor for changing those files through a browser.
+This repository builds a static product catalog and news site with Astro. The site pages are generated from JSON files in `src/data`; visitors do not need a database or a CMS API at runtime. A small admin written for this site (`server/`, at `/admin` on the VPS) edits those files through a browser and republishes the site.
 
 ## Run the site on your computer
 
@@ -53,23 +53,26 @@ Astro reads the content files and generates plain HTML pages:
 - `src/data/categories/*.json` contains category names, images, descriptions, and display order. Its filename supplies the category URL slug.
 - `src/data/news/*.json` contains article content. Each article's `slug` field supplies its URL.
 - `src/data/pages/products.json` contains the ordered homepage sections. The order in the `sections` array is the order visitors see.
-- `public/assets/images/` contains site images. Images uploaded through the CMS go under `public/assets/images/uploads/`.
+- `public/assets/images/` contains site images. Images uploaded through the admin go under `public/assets/images/uploads/`.
 
 Product detail pages show optional product fields only when they have content. Related products use the product's optional override list, otherwise up to three products from the same category. The homepage section editor supports the designed section types (hero carousel, quick categories, featured products, certificates, recipes, brand values, and contact); `/products` has catalog and best-seller sections and `/gioi-thieu/` has hero, image + text, and text sections; it does not offer freeform page layout controls. All pages use the v2 design system in `src/styles/v2.css` (palette "Đại ngàn & Mật ong", glass panels over the forest photo, motion tokens); the visual reference is `prototypes/v2-visual-system.html` on branch `prototype/v2-visual-system`. Motion lives in `src/scripts/motion.ts` and is disabled under `prefers-reduced-motion`.
 
-Images uploaded in the CMS are committed to `public/assets/images/uploads`. The build (`scripts/optimize-images.js`) shrinks every image in the generated site to at most 1600 px wide and recompresses it, so editors can upload phone photos directly; originals in Git are unchanged. The hotline and Zalo links (footer, product pages, the fixed call/Zalo bar on phones) are read from the phone number in the homepage "Store & contact" section. Every page publishes Open Graph tags so links shared on Zalo or Facebook show the page's image and description.
+Images uploaded in the admin are committed to `public/assets/images/uploads`. The build (`scripts/optimize-images.js`) shrinks every image in the generated site to at most 1600 px wide and recompresses it, so editors can upload phone photos directly; originals in Git are unchanged. The hotline and Zalo links (footer, product pages, the fixed call/Zalo bar on phones) are read from the phone number in the homepage "Store & contact" section. Every page publishes Open Graph tags so links shared on Zalo or Facebook show the page's image and description.
 
 ## Change content
 
-Open <https://samngoclinh.pages.dev/admin/> on the deployed site, sign in, edit products/categories/news or the homepage sections, and save. Decap commits changes to GitHub on `prototype/designed-section-editor`; Cloudflare Pages automatically builds that production branch.
+Sign in at `https://thaonguyensamngoclinh.vn/admin/`, edit products, categories, Nhật ký articles or the homepage / products / Giới thiệu sections, and save. The admin validates the whole content set, writes the JSON file, commits it to the VPS's local git history and rebuilds the site; the change is live within about a minute. Forms, hints and section types come from `cms/schema.yml`.
 
-The CMS configuration is in `public/admin/config.yml`. Its Turbo Site ID is set. In the Decap Turbo dashboard, allow the deployed admin origin `https://samngoclinh.pages.dev` for hosted login. For setup details, see:
+Hosting, setup, updates, backups and recovery: [Self-hosted deployment](docs/deployment/self-hosted.md).
 
-- [Decap CMS setup](docs/deployment/decap-cms.md)
-- [Cloudflare Pages setup](docs/deployment/cloudflare-pages.md)
-- [Release and recovery guide](docs/deployment/release-recovery.md)
+Content can also be edited directly in the JSON files above. Keep required fields, unique slugs, category references, and image paths valid; the build checks these before generating pages.
 
-Until the CMS is configured, content can be edited directly in the JSON files above. Keep required fields, unique slugs, category references, and image paths valid; the build checks these before generating pages.
+Run the admin locally against your working copy (it writes `cms-data/` and `releases/`, both git-ignored):
+
+```bash
+node server/cli.mjs set-password admin
+node server/index.mjs   # http://127.0.0.1:8787/admin/
+```
 
 ## Build and preview
 
@@ -90,4 +93,4 @@ To run the browser suite locally, install Chromium once and run:
 
 ## Publishing status
 
-The live site is <https://samngoclinh.pages.dev>. Cloudflare Pages builds `prototype/designed-section-editor` with `npm run build` and publishes the `dist` directory. Decap CMS writes content to the same branch. Local admin access also needs `http://127.0.0.1:4322` in the Turbo site's Admin interface URL list.
+The live site is <https://thaonguyensamngoclinh.vn>, served by Caddy from one VPS (see [Self-hosted deployment](docs/deployment/self-hosted.md)). GitHub hosts the code and runs the checks in `.github/workflows/site-checks.yml` (content validation, build, admin tests and the browser suite) on pull requests and on pushes to `prototype/designed-section-editor`.

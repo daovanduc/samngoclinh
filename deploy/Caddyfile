@@ -1,0 +1,54 @@
+# Caddy config for the self-hosted site (#50). setup.sh replaces SITE_DOMAIN and SITE_ROOT.
+# Caddy obtains and renews HTTPS certificates automatically (Let's Encrypt).
+
+www.SITE_DOMAIN {
+	redir https://SITE_DOMAIN{uri} permanent
+}
+
+SITE_DOMAIN {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# Old /news URLs moved to /nhat-ky (#32).
+	redir /news /nhat-ky/ permanent
+	redir /news/ /nhat-ky/ permanent
+	@oldNews path_regexp oldNews ^/news/(.+)$
+	redir @oldNews /nhat-ky/{re.oldNews.1} permanent
+
+	# The admin (Node, systemd unit samngoclinh-admin) listens on localhost only.
+	handle /admin* {
+		reverse_proxy 127.0.0.1:8787
+	}
+
+	# The published static site: releases/current is switched atomically on each publish.
+	handle {
+		root * SITE_ROOT/releases/current
+		header /_astro/* Cache-Control "public, max-age=31536000, immutable"
+		header /assets/* Cache-Control "public, max-age=86400"
+		file_server
+	}
+
+	handle_errors {
+		@notFound expression {err.status_code} == 404
+		handle @notFound {
+			root * SITE_ROOT/releases/current
+			rewrite * /404.html
+			file_server
+		}
+	}
+
+	log {
+		output file /var/log/caddy/samngoclinh.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+	}
+}

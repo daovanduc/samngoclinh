@@ -22,3 +22,15 @@ _Avoid_: Blog post
 **Page section**:
 A predesigned content block that an editor can add, remove, or reorder on a public page. Each page type allows only the section types designed for it.
 _Avoid_: Frame
+
+## Publishing
+
+**Admin**:
+The site's own editing interface at `/admin`, served from the owner's VPS. It is the only way editors change content in production.
+_Avoid_: CMS (when meaning a third-party product), Decap
+
+**Release**:
+One complete build of the static site in its own timestamped folder on the VPS. Exactly one release is live; `current` points to it.
+
+**Publish**:
+Building a new release from the saved content and switching the live site to it. Happens automatically after each save; a failed build never replaces the live release.
