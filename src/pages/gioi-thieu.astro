@@ -1,14 +1,46 @@
 ---
-// Placeholder destination for the "Giới thiệu" navigation item (#27).
-// The full designed-section page is built in #33.
+// Giới thiệu page (#33): ordered designed sections from src/data/pages/about.json
+// (hero, image + text, rich text).
 import SiteLayout from '../layouts/SiteLayout.astro';
+import page from '../data/pages/about.json';
+
+type Section = { type: string; title: string; body?: string; image?: string; alt?: string; side?: 'left' | 'right' };
+const known = new Set(['hero', 'image_text', 'text']);
+const sections = (page.sections as Section[]).filter((section) => known.has(section.type));
+const hero = sections.find((section) => section.type === 'hero');
+const paragraphs = (text = '') => text.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
 ---
-<SiteLayout title="Giới thiệu | Thảo Nguyên – Sâm Ngọc Linh" description="Giới thiệu Thảo Nguyên – Sâm Ngọc Linh.">
-  <main class="page-shell catalog-page">
-    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Trang chủ</a><span aria-hidden="true">›</span><span aria-current="page">Giới thiệu</span></nav>
-    <section class="page-heading">
-      <h1 class="section-title">Giới thiệu Thảo Nguyên</h1>
-      <p class="page-intro">Thảo Nguyên mang Sâm Ngọc Linh và dược liệu quý từ núi rừng Ngọc Linh đến gần hơn với mọi gia đình. Nội dung trang đang được cập nhật.</p>
-    </section>
+<SiteLayout title="Giới thiệu | Thảo Nguyên – Sâm Ngọc Linh" description={hero?.body || 'Giới thiệu Thảo Nguyên – Sâm Ngọc Linh.'} image={hero?.image}>
+  <main class="shell-container about-page">
+    <nav class="v2-breadcrumbs" aria-label="Đường dẫn">
+      <a href="/">Trang chủ</a><span aria-hidden="true">›</span><span aria-current="page">Giới thiệu</span>
+    </nav>
+    {!hero && <h1 class="section-heading">Giới thiệu</h1>}
+    {sections.map((section, index) => {
+      if (section.type === 'hero') return (
+        <section class="about-hero" data-page-section="hero">
+          {section.image && <img src={section.image} alt={section.alt || ''} width="1440" height="560" data-parallax />}
+          <div class="about-hero__copy">
+            <h1 class="about-hero__title gold-text">{section.title}</h1>
+            {section.body && <p class="about-hero__text">{section.body}</p>}
+          </div>
+        </section>
+      );
+      if (section.type === 'image_text') return (
+        <section class:list={['panel', 'about-block', section.side === 'left' && 'is-image-left']} data-page-section="image_text" aria-labelledby={`about-s${index}`} data-reveal>
+          <div class="about-block__copy">
+            <h2 class="section-heading" id={`about-s${index}`}>{section.title}</h2>
+            {paragraphs(section.body).map((p) => <p>{p}</p>)}
+          </div>
+          {section.image && <img class="about-block__image" src={section.image} alt={section.alt || ''} loading="lazy" width="420" height="420" />}
+        </section>
+      );
+      if (section.type === 'text') return (
+        <section class="panel about-text" data-page-section="text" aria-labelledby={`about-s${index}`} data-reveal>
+          <h2 class="section-heading" id={`about-s${index}`}>{section.title}</h2>
+          {paragraphs(section.body).map((p) => <p>{p}</p>)}
+        </section>
+      );
+    })}
   </main>
 </SiteLayout>

@@ -1,0 +1,32 @@
+{
+  "sections": [
+    {
+      "type": "hero",
+      "title": "Về Thảo Nguyên",
+      "body": "Mang tinh hoa núi rừng Ngọc Linh đến gần hơn với mọi gia đình Việt.",
+      "image": "/assets/images/hero-background.jpg",
+      "alt": "Thảm rêu dưới tán rừng già Ngọc Linh"
+    },
+    {
+      "type": "image_text",
+      "title": "Câu chuyện của chúng tôi",
+      "side": "right",
+      "image": "/assets/images/hero-background1.jpg",
+      "alt": "Cây Sâm Ngọc Linh trong vùng trồng",
+      "body": "Nội dung mẫu – chủ site thay bằng câu chuyện thật của Thảo Nguyên.\n\nThảo Nguyên – Sâm Ngọc Linh là cửa hàng giới thiệu Sâm Ngọc Linh và các sản vật từ vùng núi Ngọc Linh, cùng những thông tin rõ ràng về nguồn gốc và cách dùng từng sản phẩm."
+    },
+    {
+      "type": "image_text",
+      "title": "Nguồn gốc sản phẩm",
+      "side": "left",
+      "image": "/assets/images/product2.jpg",
+      "alt": "Sâm Ngọc Linh ngâm mật ong của Thảo Nguyên",
+      "body": "Nội dung mẫu – chủ site mô tả vùng trồng, quy trình thu hái và chế biến."
+    },
+    {
+      "type": "text",
+      "title": "Ghé thăm cửa hàng",
+      "body": "Mời Anh/Chị ghé cửa hàng Thảo Nguyên tại Tầng 1, Tòa nhà The ZEI Plaza, Số 08 Lê Đức Thọ, Nam Từ Liêm, Hà Nội để được tư vấn trực tiếp."
+    }
+  ]
+}

@@ -62,6 +62,12 @@ describe('content validation', () => {
     assert.match(errors, /block 3.*image/);
     assert.match(validateContent({ ...valid, articles: [{ ...valid.articles[0], blocks: [] }] }).join('\n'), /at least one content block/);
   });
+  it('validates about page sections', () => {
+    const errors = validateContent({ ...valid, about: [{ type: 'image_text', title: 'Câu chuyện', body: '' }, { type: 'hero', title: 'Về chúng tôi', image: '/h.jpg' }] }).join('\n');
+    assert.match(errors, /about page section 1.*body/);
+    assert.match(errors, /about page section 1.*image/);
+    assert.match(errors, /about page section 2.*alt/);
+  });
   it('accepts recipe and value cards and rejects untitled cards', () => {
     const items = [{ icon: '⭐', title: 'Chất lượng', body: 'Chọn lọc kỹ càng' }];
     assert.deepEqual(validateContent({ ...valid, sections: [{ type: 'recipes', title: 'Công thức', items }, { type: 'values', title: 'Giá trị', items }] }), []);
