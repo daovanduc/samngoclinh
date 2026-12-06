@@ -1,11 +1,14 @@
-// Shrinks images in the built site (dist/) so photos uploaded through the CMS
+// Shrinks images in the built site (dist/, or the directory given as the first
+// argument, e.g. a release built by the admin) so photos uploaded through the CMS
 // stay fast without the editor resizing them first. Originals in the repository
 // are untouched; file names and formats stay the same, so no links change.
 import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
-import { extname, join } from 'node:path';
+import { extname, join, resolve } from 'node:path';
 import sharp from 'sharp';
 
-const root = new URL('../dist/assets/images/', import.meta.url).pathname;
+const root = process.argv[2]
+  ? join(resolve(process.argv[2]), 'assets/images')
+  : new URL('../dist/assets/images/', import.meta.url).pathname;
 const maxWidth = 1600;
 const formats = { '.jpg': 'jpeg', '.jpeg': 'jpeg', '.png': 'png', '.webp': 'webp' };
 

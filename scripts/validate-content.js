@@ -111,7 +111,8 @@ async function recordsIn(directory, kind) {
   }));
 }
 
-export async function validateRepository(root = process.cwd()) {
+/** Reads every content file the site builds from (also used by the self-hosted admin). */
+export async function loadRepository(root = process.cwd()) {
   const [categories, products, articles, page, listingPage, aboutPage] = await Promise.all([
     recordsIn(path.join(root, 'src/data/categories'), 'categories'),
     recordsIn(path.join(root, 'src/data/products'), 'products'),
@@ -120,7 +121,11 @@ export async function validateRepository(root = process.cwd()) {
     readFile(path.join(root, 'src/data/pages/products.json'), 'utf8').then(JSON.parse),
     readFile(path.join(root, 'src/data/pages/about.json'), 'utf8').then(JSON.parse),
   ]);
-  return validateContent({ categories, products, articles, sections: page.sections ?? [], listing: listingPage.sections ?? [], about: aboutPage.sections ?? [] });
+  return { categories, products, articles, sections: page.sections ?? [], listing: listingPage.sections ?? [], about: aboutPage.sections ?? [] };
+}
+
+export async function validateRepository(root = process.cwd()) {
+  return validateContent(await loadRepository(root));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
