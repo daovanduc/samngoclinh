@@ -1,0 +1,4 @@
+# Old /news URLs moved to /nhat-ky (#32)
+/news /nhat-ky/ 301
+/news/ /nhat-ky/ 301
+/news/* /nhat-ky/:splat 301

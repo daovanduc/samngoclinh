@@ -6,7 +6,7 @@ const supportedSections = new Set(['hero', 'categories', 'featured', 'recipes', 
 const required = {
   categories: ['title', 'image', 'alt', 'order'],
   products: ['title', 'category', 'image', 'alt', 'summary', 'date', 'order'],
-  articles: ['title', 'date', 'summary', 'body', 'order'],
+  articles: ['title', 'date', 'summary', 'order'],
 };
 const nonblank = (value) => typeof value === 'string' && value.trim().length > 0;
 const validSlug = (value) => typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
@@ -29,6 +29,21 @@ export function validateContent({ categories, products, articles, sections, list
       }
       if (['articles', 'products'].includes(kind) && nonblank(record.date) && !/^\d{4}-\d{2}-\d{2}$/.test(record.date)) errors.push(`${label}: "date" must use YYYY-MM-DD`);
     }
+  }
+  for (const article of articles) {
+    const label = `articles/${article.slug ?? '(missing slug)'}`;
+    const blocks = article.blocks ?? (nonblank(article.body) ? [{ type: 'text', body: article.body }] : []);
+    if (!Array.isArray(blocks) || blocks.length === 0) errors.push(`${label}: add at least one content block`);
+    blocks.forEach((block, index) => {
+      const where = `${label}, block ${index + 1}`;
+      if (!['text', 'image_text', 'image'].includes(block?.type)) { errors.push(`${where}: unsupported block type "${block?.type ?? ''}"`); return; }
+      if (['text', 'image_text'].includes(block.type) && !nonblank(block.body)) errors.push(`${where}: required field "body" is missing`);
+      if (['image_text', 'image'].includes(block.type)) {
+        if (!nonblank(block.image)) errors.push(`${where}: required field "image" is missing`);
+        if (!nonblank(block.alt)) errors.push(`${where}: required field "alt" is missing`);
+      }
+      if (block.type === 'image_text' && block.side && !['left', 'right'].includes(block.side)) errors.push(`${where}: "side" must be left or right`);
+    });
   }
   const categorySlugs = new Set(categories.filter((record) => !record.archived).map((record) => record.slug));
   const productSlugs = new Set(products.filter((record) => !record.archived).map((record) => record.slug));

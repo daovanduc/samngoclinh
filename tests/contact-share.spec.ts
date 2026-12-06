@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { sampleProduct } from './published-content';
 
 test('pages carry absolute link-preview tags for Zalo and Facebook', async ({ page }) => {
-  for (const route of ['/', `/products/${sampleProduct.slug}/`, '/news/']) {
+  for (const route of ['/', `/products/${sampleProduct.slug}/`, '/nhat-ky/']) {
     await page.goto(route);
     const image = await page.locator('meta[property="og:image"]').getAttribute('content');
     expect(image, route).toMatch(/^https:\/\/.+\.(jpe?g|png|webp)$/i);

@@ -5,7 +5,7 @@ import { validateContent } from '../scripts/validate-content.js';
 const valid = {
   categories: [{ slug: 'herbs', title: 'Herbs', image: '/herbs.jpg', alt: 'Herbs', order: 1 }],
   products: [{ slug: 'tea-500ml', title: 'Tea', category: 'herbs', image: '/tea.jpg', alt: 'Tea', summary: '500 ml', date: '2026-10-01', order: 1 }],
-  articles: [{ slug: 'story', title: 'Story', date: '2026-10-01', summary: 'Summary', body: 'Body', order: 1 }],
+  articles: [{ slug: 'story', title: 'Story', date: '2026-10-01', summary: 'Summary', blocks: [{ type: 'text', body: 'Body' }], order: 1 }],
   sections: [{ type: 'hero', title: 'Welcome', body: 'Hello', slides: [{ image: '/hero.jpg', alt: 'Forest' }] }],
 };
 
@@ -52,6 +52,15 @@ describe('content validation', () => {
     const errors = validateContent({ ...valid, products: [{ ...valid.products[0], related: ['tea-500ml', 'ghost'] }] }).join('\n');
     assert.match(errors, /cannot be related to itself/);
     assert.match(errors, /unknown related product "ghost"/);
+  });
+  it('validates article content blocks', () => {
+    const blocks = [{ type: 'image_text', side: 'top', image: '/a.jpg', alt: '', body: 'x' }, { type: 'video' }, { type: 'image', image: '' , alt: 'x' }];
+    const errors = validateContent({ ...valid, articles: [{ ...valid.articles[0], blocks }] }).join('\n');
+    assert.match(errors, /block 1.*alt/);
+    assert.match(errors, /block 1.*left or right/);
+    assert.match(errors, /block 2: unsupported block type "video"/);
+    assert.match(errors, /block 3.*image/);
+    assert.match(validateContent({ ...valid, articles: [{ ...valid.articles[0], blocks: [] }] }).join('\n'), /at least one content block/);
   });
   it('accepts recipe and value cards and rejects untitled cards', () => {
     const items = [{ icon: '⭐', title: 'Chất lượng', body: 'Chọn lọc kỹ càng' }];
