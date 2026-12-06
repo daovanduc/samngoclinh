@@ -6,5 +6,9 @@
   "summary": "Hũ thủy tinh 500ml",
   "date": "2026-10-12",
   "order": 3,
-  "archived": false
+  "archived": false,
+  "related": [
+    "sam-ngoc-linh-ngam-mat-ong-500ml",
+    "set-qua-sam-ngoc-linh-cao-cap"
+  ]
 }

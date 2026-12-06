@@ -1,8 +1,11 @@
 ---
+// v2 product detail (#31): solid glass panel with image + summary, gold LIÊN HỆ
+// (shared dialog), information tabs, fixed disclaimer, related products.
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import ContactButtons from '../../components/ContactButtons.astro';
-import { categories, products, productsForCategory } from '../../data/catalog';
+import { categories, products, relatedProducts } from '../../data/catalog';
+import { hotline } from '../../data/contact';
+import { productDisclaimer } from '../../data/site';
 
 export function getStaticPaths() {
   return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
@@ -10,38 +13,90 @@ export function getStaticPaths() {
 
 const { product } = Astro.props;
 const category = categories.find((item) => item.slug === product.category)!;
-const relatedProducts = productsForCategory(product.category)
-  .filter((item) => item.slug !== product.slug)
-  .slice(0, 3);
+const related = relatedProducts(product);
+const categoryTitle = (slug: string) => categories.find((item) => item.slug === slug)?.title;
+const text = (value?: string) => (value || '').trim();
+const tabs = [
+  { id: 'info', label: 'Thông tin', body: text(product.product_info) },
+  { id: 'benefits', label: 'Công dụng', list: (product.benefits || []).map((item: string) => item.trim()).filter(Boolean) },
+  { id: 'users', label: 'Khuyên dùng', body: text(product.recommended_users) },
+  { id: 'directions', label: 'Cách dùng', body: text(product.directions), notes: text(product.usage_notes) },
+].filter((tab) => tab.body || tab.list?.length || tab.notes);
 ---
 <SiteLayout title={`${product.title} | Thảo Nguyên`} description={product.description || `${product.title} – ${product.summary}`} image={product.image} type="product">
-  <main class="page-shell catalog-page">
-    <nav class="breadcrumbs" aria-label="Đường dẫn">
-      <a href="/">Trang chủ</a><span aria-hidden="true">›</span><a href="/products/">Sản phẩm</a><span aria-hidden="true">›</span><a href={`/products/categories/${category.slug}/`}>{category.title}</a><span aria-hidden="true">›</span><span>{product.title}</span>
+  <main class="shell-container product-page">
+    <nav class="v2-breadcrumbs" aria-label="Đường dẫn">
+      <a href="/">Trang chủ</a><span aria-hidden="true">›</span><a href="/products/">Sản phẩm</a><span aria-hidden="true">›</span><a href={`/products/categories/${category.slug}/`}>{category.title}</a><span aria-hidden="true">›</span><span aria-current="page">{product.title}</span>
     </nav>
-    <article class="product-detail">
-      <div class="product-detail-hero">
-        <img src={product.image} alt={product.alt} />
-        <div>
-          <p class="product-category">{category.title}</p>
-          <h1>{product.title}</h1>
-          <p class="product-size">{product.summary}</p>
-          {product.description && <p class="product-lead">{product.description}</p>}
-          <p class="product-contact-note">Liên hệ để được tư vấn và báo giá.</p>
-          <ContactButtons />
+    <article class="panel panel--solid product-detail-v2">
+      <div class="product-detail-v2__hero">
+        <img class="product-detail-v2__image" src={product.image} alt={product.alt} width="640" height="640" />
+        <div class="product-detail-v2__summary">
+          <p class="product-detail-v2__category">{category.title}</p>
+          <h1 class="product-detail-v2__title">{product.title}</h1>
+          <p class="product-detail-v2__size">{product.summary}</p>
+          {product.description && <p class="product-detail-v2__lead">{product.description}</p>}
+          <a class="v2-btn v2-btn--gold v2-btn--lg product-detail-v2__cta" href="#contact" role="button" data-contact={`${product.title} – ${product.summary}`}>Liên hệ</a>
+          <p class="product-detail-v2__quick">
+            <a href={hotline.tel}>Gọi {hotline.display}</a><span aria-hidden="true">·</span><a href={hotline.zalo} target="_blank" rel="noopener">Chat Zalo</a>
+          </p>
         </div>
       </div>
-      {product.product_info && <section class="product-detail-copy"><h2>Thông tin sản phẩm</h2><div class="product-detail-text">{product.product_info}</div></section>}
-      {product.benefits?.length > 0 && <section class="product-detail-copy"><h2>Công dụng</h2><ul>{product.benefits.map((benefit: string) => <li>{benefit}</li>)}</ul></section>}
-      {product.recommended_users && <section class="product-detail-copy"><h2>Đối tượng sử dụng</h2><div class="product-detail-text">{product.recommended_users}</div></section>}
-      {product.directions && <section class="product-detail-copy"><h2>Hướng dẫn sử dụng</h2><div class="product-detail-text">{product.directions}</div></section>}
-      {product.usage_notes && <section class="product-detail-copy"><h2>Lưu ý khi sử dụng</h2><div class="product-detail-text">{product.usage_notes}</div></section>}
+      {tabs.length > 0 && (
+        <div class="product-tabs" data-tabs>
+          <div class="product-tabs__list" role="tablist" aria-label="Thông tin sản phẩm" hidden>
+            {tabs.map((tab, index) => (
+              <button class="product-tabs__tab" type="button" role="tab" id={`tab-${tab.id}`} aria-controls={`panel-${tab.id}`} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1}>{tab.label}</button>
+            ))}
+          </div>
+          {tabs.map((tab) => (
+            <section class="product-tabs__panel" id={`panel-${tab.id}`} aria-labelledby={`heading-${tab.id}`}>
+              <h2 class="product-tabs__heading" id={`heading-${tab.id}`}>{tab.label}</h2>
+              {tab.list && tab.list.length > 0 && <ul>{tab.list.map((item) => <li>{item}</li>)}</ul>}
+              {tab.body && <div class="product-tabs__text">{tab.body}</div>}
+              {tab.notes && <div class="product-tabs__notes"><strong>Lưu ý khi sử dụng</strong><div class="product-tabs__text">{tab.notes}</div></div>}
+            </section>
+          ))}
+        </div>
+      )}
+      <p class="product-disclaimer"><strong>Lưu ý:</strong> {productDisclaimer}</p>
     </article>
-    {relatedProducts.length > 0 && <section class="related-products" aria-labelledby="related-products-title">
-      <h2 class="section-title centered" id="related-products-title">Sản phẩm cùng danh mục</h2>
-      <div class="v2-grid">
-        {relatedProducts.map((relatedProduct) => <ProductCard product={relatedProduct} meta={category.title} />)}
-      </div>
-    </section>}
+    {related.length > 0 && (
+      <section class="panel related-products-v2" aria-labelledby="related-products-title" data-reveal>
+        <h2 class="section-heading section-heading--center" id="related-products-title">Sản phẩm liên quan</h2>
+        <div class="v2-grid">{related.map((item) => <ProductCard product={item} meta={categoryTitle(item.category)} />)}</div>
+      </section>
+    )}
   </main>
 </SiteLayout>
+<script>
+  // Progressive enhancement: without JS every section is visible with its heading.
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const list = root.querySelector<HTMLElement>('[role="tablist"]');
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    if (!list || tabs.length < 2) return;
+    root.classList.add('is-enhanced');
+    list.hidden = false;
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')!)!);
+    panels.forEach((panel, i) => { panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', tabs[i].id); panel.tabIndex = 0; });
+    const select = (index: number, focus = true) => {
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        panels[i].hidden = !on;
+      });
+      if (focus) tabs[index].focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (event) => {
+        const keys: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+        if (!(event.key in keys)) return;
+        event.preventDefault();
+        select((keys[event.key] + tabs.length) % tabs.length);
+      });
+    });
+    select(0, false);
+  });
+</script>
