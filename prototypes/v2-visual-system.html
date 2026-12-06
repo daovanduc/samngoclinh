@@ -16,20 +16,22 @@
 /* ===================== 1. TOKENS (#24) ===================== */
 :root {
   /* colour */
-  --green-900: #0f3320;   /* deepest – overlays, footer text bg */
-  --green-800: #174a2e;   /* header */
-  --green-700: #1d5b38;   /* buttons, solid panels */
-  --green-600: #256b43;   /* hover */
-  --panel: rgba(23, 74, 46, .86);      /* translucent section panel */
-  --panel-strong: rgba(15, 51, 32, .92);
-  --gold-500: #d4af37;
-  --gold-400: #e6c65c;
-  --gold-700: #9c7a1c;    /* gold that passes on white */
-  --gold-grad: linear-gradient(100deg, #b8892a 0%, #f3d77a 45%, #c9a227 60%, #f7e3a1 80%, #b8892a 100%);
+  /* sampled from the v2 mockups */
+  --green-900: #0c2816;   /* page base behind photo */
+  --green-800: #276138;   /* header, solid panels (mockup) */
+  --green-700: #13573a;   /* buttons, card titles (mockup) */
+  --green-600: #1b6b49;   /* button hover */
+  --panel: rgba(38, 96, 55, .65);      /* translucent glass panel – photo shows through */
+  --panel-solid: rgba(38, 96, 55, .92); /* text-heavy panels (product detail) */
+  --panel-edge: rgba(255, 255, 255, .14);
+  --gold-500: #d9b65a;    /* brand gold (logo) */
+  --gold-400: #ecd48f;    /* active nav / tabs on green */
+  --gold-700: #8a6d1f;    /* gold that passes on white */
+  --gold-grad: linear-gradient(100deg, #c9a24a 0%, #f6e3a8 45%, #d9b65a 60%, #fbefc6 80%, #c9a24a 100%);
   --white: #fff;
-  --ink: #17301f;         /* text on white cards */
-  --ink-soft: #4a5d50;
-  --line: rgba(255,255,255,.28);
+  --ink: #16301f;         /* text on white cards */
+  --ink-soft: #55665a;
+  --line: rgba(255,255,255,.3);
 
   /* type */
   --font: 'Montserrat', system-ui, sans-serif;
@@ -48,7 +50,7 @@
   --space: clamp(16px, 2.5vw, 32px);
   --container: 1200px;
   --shadow-card: 0 10px 30px rgba(0,0,0,.18);
-  --shadow-card-hover: 0 18px 40px rgba(0,0,0,.28), 0 0 0 1px rgba(212,175,55,.55), 0 0 28px rgba(212,175,55,.25);
+  --shadow-card-hover: 0 18px 40px rgba(0,0,0,.22), 0 0 0 1px rgba(217,182,90,.6), 0 0 28px rgba(217,182,90,.22);
 
   /* ===================== MOTION TOKENS (#25) ===================== */
   --ease-out: cubic-bezier(.22,.61,.36,1);
@@ -74,19 +76,19 @@ a { color: inherit; }
 
 /* full-bleed forest background, cropped (decorative), dark overlay for legibility */
 .page-bg { position: fixed; inset: -10% 0 0 0; z-index: -1; overflow: hidden; }
-.page-bg img { width: 100%; height: 120%; object-fit: cover; filter: saturate(.9); will-change: transform; }
-.page-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,51,32,.55), rgba(15,51,32,.78)); }
+.page-bg img { width: 100%; height: 120%; object-fit: cover; filter: saturate(1.05) brightness(1.02); will-change: transform; }
+.page-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,40,22,.18) 0%, rgba(12,40,22,.30) 50%, rgba(12,40,22,.45) 100%); }
 
 /* ===================== 2. DEV BAR (prototype only) ===================== */
 .devbar { position: fixed; z-index: 100; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
   background: rgba(0,0,0,.75); padding: 6px; border-radius: 16px; font-size: 12px; max-width: calc(100vw - 24px); }
 .devbar button { font: inherit; border: 0; border-radius: var(--radius-pill); padding: 6px 12px; background: transparent; color: #ddd; cursor: pointer; }
-.devbar button[aria-pressed="true"] { background: var(--gold-500); color: #1b1b1b; font-weight: 600; }
+.devbar button[aria-pressed="true"] { background: var(--gold-400); color: #1b1b1b; font-weight: 600; }
 
 /* ===================== 3. HEADER ===================== */
 .site-header { position: sticky; top: 0; z-index: 50; background: var(--green-800); box-shadow: 0 2px 18px rgba(0,0,0,.25);
   transition: background var(--dur-base) var(--ease-soft), padding var(--dur-base) var(--ease-soft); }
-.site-header.is-scrolled { background: rgba(23,74,46,.96); backdrop-filter: blur(6px); }
+.site-header.is-scrolled { background: rgba(39,97,56,.94); backdrop-filter: blur(8px); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 84px; transition: min-height var(--dur-base) var(--ease-soft); }
 .is-scrolled .header-inner { min-height: 66px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
@@ -142,9 +144,12 @@ a { color: inherit; }
 main { padding-block: var(--space) 96px; }
 .screen[hidden] { display: none; }
 .panel { background: var(--panel); border-radius: var(--radius-panel); padding: clamp(20px, 4vw, 48px); margin-block: var(--space);
-  border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(4px); }
+  border: 1px solid var(--panel-edge); backdrop-filter: blur(3px) saturate(1.1); -webkit-backdrop-filter: blur(3px) saturate(1.1);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 20px 40px rgba(0,0,0,.12); }
+.panel--solid { background: var(--panel-solid); }
+.panel p, .panel li { text-shadow: 0 1px 2px rgba(0,0,0,.25); }
 .section-title { font-size: var(--fs-xl); font-weight: 700; text-transform: uppercase; letter-spacing: .02em; margin: 0 0 var(--space); text-align: center;
-  text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  color: var(--white); text-shadow: 0 2px 10px rgba(0,0,0,.35); }
 .section-title.left { text-align: left; }
 .gold-text { background: var(--gold-grad); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
 .breadcrumb { font-size: var(--fs-xs); margin: 0 0 var(--space); }
@@ -156,7 +161,7 @@ main { padding-block: var(--space) 96px; }
   background: var(--green-700); color: var(--white); border: 1px solid transparent; font: 500 var(--fs-sm)/1 var(--font); text-transform: uppercase; letter-spacing: .04em;
   text-decoration: none; cursor: pointer; position: relative; overflow: hidden; isolation: isolate;
   transition: background var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft), box-shadow var(--dur-fast); }
-.btn:hover { background: var(--green-600); box-shadow: 0 0 0 1px var(--gold-500), 0 6px 18px rgba(212,175,55,.25); }
+.btn:hover { background: var(--green-600); box-shadow: 0 0 0 1px rgba(217,182,90,.8), 0 6px 18px rgba(217,182,90,.22); }
 .btn:active { transform: scale(.97); }
 .btn--outline { background: transparent; border-color: var(--gold-500); color: var(--gold-400); }
 .btn--lg { min-height: 52px; padding-inline: 64px; font-size: var(--fs-md); }
@@ -204,13 +209,13 @@ main { padding-block: var(--space) 96px; }
 .quick-card { background: var(--white); color: var(--ink); border-radius: var(--radius-card); padding: 22px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;
   box-shadow: var(--shadow-card); transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
 .quick-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-card-hover); }
-.quick-card img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold-500); }
+.quick-card img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-500); box-shadow: 0 0 0 5px #f1f6f2; }
 .quick-card h3 { margin: 0; color: var(--green-700); font-size: var(--fs-md); text-transform: uppercase; }
 .quick-card .btn { min-height: 40px; padding: 8px 32px; font-size: var(--fs-xs); }
 
 .cert-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 16px; background: var(--white); border-radius: var(--radius-card); scrollbar-width: none; }
 .cert-track::-webkit-scrollbar { display: none; }
-.cert { flex: 0 0 clamp(140px, 18vw, 190px); aspect-ratio: 3 / 4; scroll-snap-align: start; border-radius: 10px; background: var(--green-700);
+.cert { flex: 0 0 clamp(140px, 18vw, 190px); aspect-ratio: 3 / 4; scroll-snap-align: start; border-radius: 6px; background: var(--green-700);
   display: grid; place-items: center; text-align: center; font-size: var(--fs-xs); padding: 12px; color: rgba(255,255,255,.85); border: 1px dashed rgba(255,255,255,.4); }
 .cert-wrap { position: relative; }
 .cert-wrap .hero-arrow { background: var(--green-700); border-color: var(--gold-500); }
@@ -239,10 +244,10 @@ main { padding-block: var(--space) 96px; }
 .info-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
 .info-tab { border: 1px solid var(--line); background: transparent; color: var(--white); font: 600 var(--fs-sm) var(--font); padding: 10px 20px; border-radius: var(--radius-pill); cursor: pointer; min-height: 44px;
   transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast); }
-.info-tab[aria-selected="true"] { background: var(--gold-500); border-color: var(--gold-500); color: #1b1b1b; }
+.info-tab[aria-selected="true"] { background: var(--white); border-color: var(--white); color: var(--green-700); }
 .info-panel { font-size: var(--fs-sm); max-width: 75ch; } .info-panel ul { padding-left: 1.2em; margin: 0; } .info-panel li + li { margin-top: 6px; }
 .info-panel[hidden] { display: none; } .info-panel:not([hidden]) { animation: fade var(--dur-base) var(--ease-out); }
-.disclaimer { margin-top: var(--space); padding: 14px 18px; border-left: 3px solid var(--gold-500); background: rgba(0,0,0,.2); border-radius: 0 10px 10px 0; font-size: var(--fs-sm); }
+.disclaimer { margin-top: var(--space); padding: 14px 18px; border-left: 3px solid var(--gold-500); background: rgba(0,0,0,.16); border-radius: 0 10px 10px 0; font-size: var(--fs-sm); }
 @media (max-width: 767px) { .detail { grid-template-columns: 1fr; } .detail .btn--lg { width: 100%; } }
 
 /* ===================== 8. NHẬT KÝ ARTICLE ===================== */
@@ -371,7 +376,7 @@ dialog.contact[open]::backdrop { animation: fade var(--dur-base) var(--ease-out)
     </div>
 
     <div class="panel" data-reveal>
-      <h2 class="section-title left gold-text">Xem nhanh thông tin sản phẩm</h2>
+      <h2 class="section-title left">Xem nhanh thông tin sản phẩm</h2>
       <div class="grid">
         <article class="quick-card" data-reveal style="--i:0"><img src="../public/assets/images/product4.jpg" alt="" /><h3>Sâm Ngọc Linh</h3><a class="btn" href="#" data-go="listing" data-cat="snl">Xem thêm</a></article>
         <article class="quick-card" data-reveal style="--i:1"><img src="../public/assets/images/product3.jpg" alt="" /><h3>Hồng Đẳng Sâm</h3><a class="btn" href="#" data-go="listing" data-cat="hds">Xem thêm</a></article>
@@ -380,12 +385,12 @@ dialog.contact[open]::backdrop { animation: fade var(--dur-base) var(--ease-out)
     </div>
 
     <div class="panel" data-reveal>
-      <h2 class="section-title left gold-text">Sản phẩm nổi bật</h2>
+      <h2 class="section-title left">Sản phẩm nổi bật</h2>
       <div class="grid" data-products="featured"></div>
     </div>
 
     <div class="panel" data-reveal>
-      <h2 class="section-title left gold-text">Chứng nhận và cam kết của Thảo Nguyên</h2>
+      <h2 class="section-title left">Chứng nhận và cam kết của Thảo Nguyên</h2>
       <div class="cert-wrap">
         <div class="cert-track" id="certTrack" tabindex="0" aria-label="Danh sách chứng nhận, cuộn ngang">
           <div class="cert">Ảnh chứng nhận 1<br/>(chủ site cung cấp)</div><div class="cert">Ảnh chứng nhận 2</div><div class="cert">Ảnh chứng nhận 3</div>
@@ -416,7 +421,7 @@ dialog.contact[open]::backdrop { animation: fade var(--dur-base) var(--ease-out)
     <div class="grid grid-anim" id="listGrid"></div>
 
     <div class="panel" data-reveal>
-      <h2 class="section-title gold-text">Sản phẩm bán chạy</h2>
+      <h2 class="section-title">Sản phẩm bán chạy</h2>
       <div class="grid" data-products="best"></div>
     </div>
   </section>
@@ -424,7 +429,7 @@ dialog.contact[open]::backdrop { animation: fade var(--dur-base) var(--ease-out)
   <!-- ============ DETAIL ============ -->
   <section class="screen" data-screen="detail" aria-label="Chi tiết sản phẩm" hidden>
     <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="#" data-go="home">Trang chủ</a></li><li><a href="#" data-go="listing" data-cat="all">Sản phẩm</a></li><li><a href="#" data-go="listing" data-cat="snl">Sâm Ngọc Linh</a></li><li aria-current="page">Sâm Ngọc Linh ngâm mật ong 500ml</li></ol></nav>
-    <div class="panel">
+    <div class="panel panel--solid">
       <div class="detail">
         <div class="detail-media" data-reveal><img src="../public/assets/images/product2.jpg" alt="Sâm Ngọc Linh ngâm mật ong, hũ thủy tinh 500ml, cạnh hộp quà Thảo Nguyên" /></div>
         <div data-reveal style="--i:1">
@@ -447,7 +452,7 @@ dialog.contact[open]::backdrop { animation: fade var(--dur-base) var(--ease-out)
       <p class="disclaimer"><strong>Lưu ý:</strong> Sản phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.</p>
     </div>
     <div class="panel" data-reveal>
-      <h2 class="section-title gold-text">Sản phẩm liên quan</h2>
+      <h2 class="section-title">Sản phẩm liên quan</h2>
       <div class="grid" data-products="related"></div>
     </div>
   </section>
@@ -476,14 +481,14 @@ dialog.contact[open]::backdrop { animation: fade var(--dur-base) var(--ease-out)
 
   <!-- ============ ABOUT (stub) ============ -->
   <section class="screen" data-screen="about" aria-label="Giới thiệu" hidden>
-    <div class="panel" data-reveal><h1 class="section-title gold-text">Giới thiệu Thảo Nguyên</h1><p style="text-align:center">Trang /gioi-thieu (#20) dùng lại các section: hero, ảnh + chữ, đoạn văn. Nội dung do chủ site cung cấp.</p></div>
+    <div class="panel" data-reveal><h1 class="section-title">Giới thiệu Thảo Nguyên</h1><p style="text-align:center">Trang /gioi-thieu (#20) dùng lại các section: hero, ảnh + chữ, đoạn văn. Nội dung do chủ site cung cấp.</p></div>
   </section>
 
   <!-- ============ FOOTER (shared) ============ -->
   <footer class="panel" id="footer" data-reveal>
     <div class="store">
       <div>
-        <h2 class="gold-text">Thông tin cửa hàng &amp; liên hệ</h2>
+        <h2>Thông tin cửa hàng &amp; liên hệ</h2>
         <p>Thảo Nguyên – Sâm Ngọc Linh</p>
         <p>Địa chỉ: Tầng 1, Toà nhà The ZEI Plaza</p>
         <p>Số 08 Lê Đức Thọ, Nam Từ Liêm, Hà Nội</p>
