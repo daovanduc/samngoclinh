@@ -1,0 +1,32 @@
+---
+// Nhật ký Ngọc Linh list (#32).
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { articlePath, articles, formatArticleDate } from '../../data/news';
+---
+<SiteLayout title="Nhật ký Ngọc Linh | Thảo Nguyên" description="Những câu chuyện và thông tin về sâm Ngọc Linh từ Thảo Nguyên.">
+  <main class="shell-container diary-page">
+    <nav class="v2-breadcrumbs" aria-label="Đường dẫn">
+      <a href="/">Trang chủ</a><span aria-hidden="true">›</span><span aria-current="page">Nhật ký Ngọc Linh</span>
+    </nav>
+    <section class="diary-list" aria-labelledby="diary-title">
+      <h1 class="section-heading" id="diary-title">Nhật ký Ngọc Linh</h1>
+      {articles.length > 0 ? (
+        <div class="v2-grid diary-grid">
+          {articles.map((article) => (
+            <article class="diary-card" data-reveal>
+              <a class="diary-card__media" href={articlePath(article.slug)} tabindex="-1" aria-hidden="true">
+                <img src={article.image || article.banner || '/assets/images/hero-background.jpg'} alt="" loading="lazy" width="600" height="400" />
+              </a>
+              <div class="diary-card__body">
+                <time class="diary-card__date" datetime={article.date}>{formatArticleDate(article.date)}</time>
+                <h2 class="diary-card__title"><a href={articlePath(article.slug)}>{article.title}</a></h2>
+                <p class="diary-card__summary">{article.summary}</p>
+                <a class="v2-btn diary-card__cta" href={articlePath(article.slug)} aria-label={`Đọc bài viết: ${article.title}`}>Đọc bài viết</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : <p class="panel">Các bài viết sẽ được cập nhật trong thời gian tới.</p>}
+    </section>
+  </main>
+</SiteLayout>

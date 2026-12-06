@@ -15,7 +15,8 @@ _Avoid_: Product type
 ## Editorial content
 
 **News article**:
-A news item shown in the news list and opened on its own article page.
+A news item shown in the news list and opened on its own article page. Its body is an ordered list of content blocks (text, image + text, full-width image).
+The public UI labels news articles "Nhật ký Ngọc Linh" and serves them under `/nhat-ky/`; code and the CMS collection keep the name `news`.
 _Avoid_: Blog post
 
 **Page section**:

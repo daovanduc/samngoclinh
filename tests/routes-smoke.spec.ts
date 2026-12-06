@@ -6,9 +6,9 @@ const routes = [
   '/products/',
   `/products/categories/${sampleCategory.slug}/`,
   `/products/${sampleProduct.slug}/`,
-  '/news/',
+  '/nhat-ky/',
   '/gioi-thieu/',
-  ...publishedArticles.slice(0, 1).map((article) => `/news/${article.slug}/`),
+  ...publishedArticles.slice(0, 1).map((article) => `/nhat-ky/${article.slug}/`),
 ];
 
 for (const viewport of [

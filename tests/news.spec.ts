@@ -4,21 +4,21 @@ import { publishedArticles, publishedNewsCount } from './published-content';
 const article = publishedArticles[0];
 
 test('news cards open a generated article with its date, summary, body, and return link', async ({ page }) => {
-  await page.goto('/news/');
+  await page.goto('/nhat-ky/');
   await expect(page).toHaveTitle(/Nhật ký Ngọc Linh/);
   await expect(page.getByRole('heading', { name: 'Nhật ký Ngọc Linh', exact: true })).toBeVisible();
   test.skip(!article, 'no published articles');
-  const articlePath = `/news/${article.slug}/`;
-  const articleLink = page.locator(`.news-card a[href="${articlePath}"]`).first();
+  const articlePath = `/nhat-ky/${article.slug}/`;
+  const articleLink = page.locator(`.diary-card a[href="${articlePath}"]`).first();
   await expect(articleLink).toBeVisible();
   await articleLink.click();
   await expect(page).toHaveURL(new RegExp(`${articlePath}$`));
   await expect(page.getByRole('heading', { level: 1, name: article.title, exact: true })).toBeVisible();
   await expect(page.locator('time')).toHaveAttribute('datetime', article.date);
   await expect(page.getByText(article.summary.trim(), { exact: false }).first()).toBeVisible();
-  await expect(page.locator('.article-body')).not.toBeEmpty();
+  await expect(page.locator('.diary-article__body')).not.toBeEmpty();
   await page.getByRole('link', { name: 'Tất cả bài viết' }).click();
-  await expect(page).toHaveURL(/\/news\/$/);
+  await expect(page).toHaveURL(/\/nhat-ky\/$/);
 });
 
 for (const viewport of [
@@ -28,15 +28,15 @@ for (const viewport of [
 ]) {
   test(`news list and article fit ${viewport.name} viewport`, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: 900 });
-    await page.goto('/news/');
-    await expect(page.locator('.news-card')).toHaveCount(publishedNewsCount);
-    const columns = await page.locator('.news-grid').evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
+    await page.goto('/nhat-ky/');
+    await expect(page.locator('.diary-card')).toHaveCount(publishedNewsCount);
+    const columns = await page.locator('.diary-grid').evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
     expect(columns).toBe(viewport.columns);
     const listWidth = await page.locator('body').evaluate((el) => el.scrollWidth);
     expect(listWidth).toBeLessThanOrEqual(viewport.width);
 
     await page.getByRole('link', { name: 'Đọc bài viết' }).first().click();
-    await expect(page.locator('.article-body')).toBeVisible();
+    await expect(page.locator('.diary-article__body')).toBeVisible();
     const articleWidth = await page.locator('body').evaluate((el) => el.scrollWidth);
     expect(articleWidth).toBeLessThanOrEqual(viewport.width);
   });

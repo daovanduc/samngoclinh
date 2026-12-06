@@ -5,6 +5,11 @@
   "slug": "vcl-luon-sam-ngoc-linh",
   "date": "2026-11-05",
   "summary": "Sam ngoc linh real ",
-  "body": "Sam ngoc linh real fake",
-  "image": "/assets/images/uploads/39051.png"
+  "image": "/assets/images/uploads/39051.png",
+  "blocks": [
+    {
+      "type": "text",
+      "body": "Sam ngoc linh real fake"
+    }
+  ]
 }

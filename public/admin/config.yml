@@ -83,6 +83,7 @@ collections:
     label: Nhật ký Ngọc Linh
     label_singular: Bài viết
     folder: src/data/news
+    preview_path: /nhat-ky/{{slug}}/
     create: true
     extension: json
     format: json
@@ -100,8 +101,38 @@ collections:
       - { label: Slug, name: slug, widget: string, hint: "Use a unique URL-friendly value, for example hanh-trinh-ngoc-linh." }
       - { label: Publication date, name: date, widget: datetime, time_format: false, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY" }
       - { label: Summary, name: summary, widget: text }
-      - { label: Article body, name: body, widget: text }
-      - { label: Cover image, name: image, widget: image, required: false }
+      - { label: Card image (list page), name: image, widget: image, required: false }
+      - { label: Banner image, name: banner, widget: image, required: false, hint: 'Ảnh ngang lớn ở đầu bài; để trống sẽ dùng ảnh thẻ.' }
+      - label: Content blocks
+        name: blocks
+        widget: list
+        min: 1
+        label_singular: block
+        types:
+          - label: Text
+            name: text
+            widget: object
+            summary: '{{fields.body | truncate(60)}}'
+            fields:
+              - { label: Text, name: body, widget: text, hint: 'Để một dòng trống giữa các đoạn.' }
+          - label: Image + text
+            name: image_text
+            widget: object
+            summary: '{{fields.heading}}'
+            fields:
+              - { label: Image side, name: side, widget: select, options: [{ label: Ảnh bên phải, value: right }, { label: Ảnh bên trái, value: left }], default: right }
+              - { label: Image, name: image, widget: image }
+              - { label: Image description, name: alt, widget: string }
+              - { label: Heading, name: heading, widget: string, required: false }
+              - { label: Text, name: body, widget: text }
+          - label: Full-width image
+            name: image
+            widget: object
+            summary: '{{fields.alt}}'
+            fields:
+              - { label: Image, name: image, widget: image }
+              - { label: Image description, name: alt, widget: string }
+              - { label: Caption, name: caption, widget: string, required: false }
       - { label: Display order, name: order, widget: number, value_type: int, min: 0, default: 0 }
       - { label: Archived, name: archived, widget: boolean, default: false, required: false }
   - name: pages

@@ -9,7 +9,7 @@ test('desktop header shows the v2 navigation with category and article dropdowns
   const nav = page.getByRole('navigation', { name: 'Điều hướng chính' });
   await expect(nav.getByRole('link', { name: 'Giới thiệu', exact: true })).toHaveAttribute('href', '/gioi-thieu/');
   await expect(nav.getByRole('link', { name: 'Sản phẩm', exact: true })).toHaveAttribute('href', '/products/');
-  await expect(nav.getByRole('link', { name: 'Nhật ký Ngọc Linh', exact: true })).toHaveAttribute('href', '/news/');
+  await expect(nav.getByRole('link', { name: 'Nhật ký Ngọc Linh', exact: true })).toHaveAttribute('href', '/nhat-ky/');
   await expect(nav.getByRole('link', { name: 'Liên hệ', exact: true })).toHaveAttribute('href', '#contact');
   await expect(nav.getByText('Tin tức', { exact: true })).toHaveCount(0);
   await expect(nav.getByText('Công thức', { exact: true })).toHaveCount(0);
@@ -35,8 +35,8 @@ test('desktop header shows the v2 navigation with category and article dropdowns
   const diaryMenu = page.locator('#nav-diary');
   await expect(diaryMenu).toBeVisible();
   const newest = [...publishedArticles].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
-  for (const article of newest) await expect(diaryMenu.getByRole('link', { name: article.title, exact: true })).toHaveAttribute('href', `/news/${article.slug}/`);
-  await expect(diaryMenu.getByRole('link', { name: 'Xem tất cả' })).toHaveAttribute('href', '/news/');
+  for (const article of newest) await expect(diaryMenu.getByRole('link', { name: article.title, exact: true })).toHaveAttribute('href', `/nhat-ky/${article.slug}/`);
+  await expect(diaryMenu.getByRole('link', { name: 'Xem tất cả' })).toHaveAttribute('href', '/nhat-ky/');
   await page.mouse.click(5, 600);
   await expect(diaryToggle).toHaveAttribute('aria-expanded', 'false');
 });
@@ -65,7 +65,7 @@ test('below 992px the menu button opens a panel with accordion dropdowns', async
 test('every page shows the store footer and the forest background without horizontal overflow', async ({ page }) => {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 820, height: 1100 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
-    for (const route of ['/', '/products/', '/news/', '/gioi-thieu/']) {
+    for (const route of ['/', '/products/', '/nhat-ky/', '/gioi-thieu/']) {
       await page.goto(route);
       const footer = page.locator('#contact');
       await expect(footer).toHaveCount(1);

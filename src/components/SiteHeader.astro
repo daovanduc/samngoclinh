@@ -4,7 +4,7 @@
 // opens a dropdown (categories / newest articles). Below 992px the list
 // becomes a full-width panel opened by the menu button.
 import { categories } from '../data/catalog';
-import { articles } from '../data/news';
+import { articlePath, articles } from '../data/news';
 
 const path = Astro.url.pathname;
 const newest = [...articles].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
@@ -37,13 +37,13 @@ const section = path.startsWith('/products') ? 'products'
           </ul>
         </li>
         <li class="site-nav__item" data-dropdown>
-          <a class:list={['site-nav__link', section === 'diary' && 'is-active']} href="/news/">Nhật ký Ngọc Linh</a>
+          <a class:list={['site-nav__link', section === 'diary' && 'is-active']} href="/nhat-ky/">Nhật ký Ngọc Linh</a>
           <button class="site-nav__toggle" type="button" aria-expanded="false" aria-controls="nav-diary" aria-label="Bài viết mới trong Nhật ký Ngọc Linh">
             <span class="site-nav__chev" aria-hidden="true"></span>
           </button>
           <ul class="site-nav__dropdown" id="nav-diary">
-            {newest.map((article) => <li><a href={`/news/${article.slug}/`}>{article.title}</a></li>)}
-            <li><a class="site-nav__all" href="/news/">Xem tất cả</a></li>
+            {newest.map((article) => <li><a href={articlePath(article.slug)}>{article.title}</a></li>)}
+            <li><a class="site-nav__all" href="/nhat-ky/">Xem tất cả</a></li>
           </ul>
         </li>
         <li class="site-nav__item">

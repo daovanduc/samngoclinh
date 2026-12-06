@@ -1,0 +1,51 @@
+---
+// Nhật ký article (#32): banner with script title, then ordered content blocks.
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { articles, formatArticleDate } from '../../data/news';
+
+export function getStaticPaths() {
+  return articles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
+}
+
+const { article } = Astro.props;
+const banner = article.banner || article.image || '/assets/images/hero-background.jpg';
+const paragraphs = (text: string) => text.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
+---
+<SiteLayout title={`${article.title} | Thảo Nguyên`} description={article.summary} image={article.image || article.banner || undefined} type="article">
+  <main class="shell-container diary-page">
+    <nav class="v2-breadcrumbs" aria-label="Đường dẫn">
+      <a href="/">Trang chủ</a><span aria-hidden="true">›</span><a href="/nhat-ky/">Nhật ký Ngọc Linh</a><span aria-hidden="true">›</span><span aria-current="page">{article.title}</span>
+    </nav>
+    <article class="diary-article">
+      <header class="diary-article__banner">
+        <img src={banner} alt="" width="1440" height="640" data-parallax />
+        <div class="diary-article__heading">
+          <h1 class="diary-article__title gold-text">{article.title}</h1>
+          <time class="diary-article__date" datetime={article.date}>{formatArticleDate(article.date)}</time>
+        </div>
+      </header>
+      <div class="diary-article__body">
+        <p class="diary-article__summary">{article.summary}</p>
+        {article.blocks.map((block) => {
+          if (block.type === 'text') return <div class="diary-block diary-block--text" data-block="text">{paragraphs(block.body).map((p) => <p>{p}</p>)}</div>;
+          if (block.type === 'image_text') return (
+            <section class:list={['diary-block', 'diary-block--image-text', block.side === 'left' && 'is-image-left']} data-block="image_text" data-reveal>
+              <div class="diary-block__copy">
+                {block.heading && <h2 class="diary-block__heading">{block.heading}</h2>}
+                {paragraphs(block.body).map((p) => <p>{p}</p>)}
+              </div>
+              <img class="diary-block__image" src={block.image} alt={block.alt} loading="lazy" width="320" height="320" />
+            </section>
+          );
+          if (block.type === 'image') return (
+            <figure class="diary-block diary-block--image" data-block="image" data-reveal>
+              <img src={block.image} alt={block.alt} loading="lazy" />
+              {block.caption && <figcaption>{block.caption}</figcaption>}
+            </figure>
+          );
+        })}
+        <p class="diary-article__back"><a class="v2-btn v2-btn--outline-dark" href="/nhat-ky/">← Tất cả bài viết</a></p>
+      </div>
+    </article>
+  </main>
+</SiteLayout>
