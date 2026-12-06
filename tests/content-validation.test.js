@@ -48,6 +48,11 @@ describe('content validation', () => {
     assert.match(errors, /tea-500ml.*YYYY-MM-DD/);
     assert.match(errors, /products page section 1: unknown product "nope"/);
   });
+  it('checks related product overrides', () => {
+    const errors = validateContent({ ...valid, products: [{ ...valid.products[0], related: ['tea-500ml', 'ghost'] }] }).join('\n');
+    assert.match(errors, /cannot be related to itself/);
+    assert.match(errors, /unknown related product "ghost"/);
+  });
   it('accepts recipe and value cards and rejects untitled cards', () => {
     const items = [{ icon: '⭐', title: 'Chất lượng', body: 'Chọn lọc kỹ càng' }];
     assert.deepEqual(validateContent({ ...valid, sections: [{ type: 'recipes', title: 'Công thức', items }, { type: 'values', title: 'Giá trị', items }] }), []);

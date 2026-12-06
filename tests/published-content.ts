@@ -6,7 +6,7 @@ import { join } from 'node:path';
 // Ordering mirrors src/data/catalog.ts and src/data/news.ts.
 
 type Category = { slug: string; title: string; order: number; archived?: boolean };
-type Product = { slug: string; title: string; category: string; date: string; order: number; archived?: boolean };
+type Product = { slug: string; title: string; category: string; date: string; order: number; archived?: boolean; related?: string[]; benefits?: string[] };
 type Article = { slug: string; title: string; date: string; summary: string; order: number; archived?: boolean };
 type Section = { type: string; title: string; body?: string; products?: string[]; categories?: string[] };
 

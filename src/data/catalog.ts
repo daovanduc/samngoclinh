@@ -53,6 +53,15 @@ export const products = recordsFrom<ProductRecord>(productFiles)
 export const productsForCategory = (slug: string) =>
   products.filter((product) => product.category === slug);
 
+/** Related products: the owner's override list when set, otherwise up to 3 others from the same category. */
+export const relatedProducts = (product: CatalogEntry<ProductRecord>) => {
+  const others = products.filter((item) => item.slug !== product.slug);
+  if (product.related?.length) {
+    return product.related.map((slug) => others.find((item) => item.slug === slug)).filter((item): item is CatalogEntry<ProductRecord> => Boolean(item));
+  }
+  return others.filter((item) => item.category === product.category).slice(0, 3);
+};
+
 export const certificates = [
   'Vị trí chứng nhận 1',
   'Vị trí chứng nhận 2',

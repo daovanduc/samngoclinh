@@ -71,10 +71,11 @@ collections:
       - { label: Publication date, name: date, widget: datetime, time_format: false, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", hint: 'Dùng cho sắp xếp "Mới nhất".' }
       - { label: Description, name: description, widget: text, required: false }
       - { label: Product information, name: product_info, widget: markdown, required: false }
-      - { label: Benefits, name: benefits, widget: list, required: false }
-      - { label: Recommended users, name: recommended_users, widget: markdown, required: false }
+      - { label: Benefits (Công dụng), name: benefits, widget: list, required: false, hint: 'Không ghi công dụng phòng hoặc chữa bệnh (ví dụ ung thư, tim mạch). Trang luôn hiện câu: Sản phẩm này không phải là thuốc…' }
+      - { label: Recommended users (Khuyên dùng), name: recommended_users, widget: markdown, required: false, hint: 'Mô tả đối tượng phù hợp; không nêu tên bệnh như một công dụng chữa trị.' }
       - { label: Directions, name: directions, widget: markdown, required: false }
       - { label: Usage notes, name: usage_notes, widget: markdown, required: false }
+      - { label: Related products (optional override), name: related, widget: relation, collection: products, search_fields: [title], value_field: '{{slug}}', display_fields: [title], multiple: true, required: false, hint: 'Để trống để tự lấy tối đa 3 sản phẩm cùng danh mục.' }
       - { label: Display order, name: order, widget: number, value_type: int, min: 0, default: 0 }
       - { label: Archived, name: archived, widget: boolean, default: false, required: false }
 

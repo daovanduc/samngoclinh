@@ -34,6 +34,10 @@ export function validateContent({ categories, products, articles, sections, list
   const productSlugs = new Set(products.filter((record) => !record.archived).map((record) => record.slug));
   for (const product of products.filter((record) => !record.archived)) {
     if (nonblank(product.category) && !categorySlugs.has(product.category)) errors.push(`products/${product.slug}: unknown category "${product.category}"`);
+    (product.related ?? []).forEach((slug) => {
+      if (slug === product.slug) errors.push(`products/${product.slug}: a product cannot be related to itself`);
+      else if (!productSlugs.has(slug)) errors.push(`products/${product.slug}: unknown related product "${slug}"`);
+    });
   }
   sections.forEach((section, index) => {
     const label = `homepage section ${index + 1}`;

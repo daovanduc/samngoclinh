@@ -10,7 +10,7 @@ test('pages carry absolute link-preview tags for Zalo and Facebook', async ({ pa
     expect(await page.locator('meta[property="og:description"]').getAttribute('content')).toBeTruthy();
   }
   await page.goto(`/products/${sampleProduct.slug}/`);
-  const productImage = await page.locator('.product-detail-hero > img').getAttribute('src');
+  const productImage = await page.locator('.product-detail-v2__image').getAttribute('src');
   expect(await page.locator('meta[property="og:image"]').getAttribute('content')).toContain(productImage!);
 });
 
@@ -25,7 +25,7 @@ test('phones get a fixed call and Zalo bar; desktop does not', async ({ page }) 
   expect(box!.y + box!.height).toBeGreaterThan(830);
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(bar).toBeHidden();
-  await expect(page.locator('.product-detail-hero a[href^="https://zalo.me/"]')).toBeVisible();
+  await expect(page.locator('.product-detail-v2__summary a[href^="https://zalo.me/"]')).toBeVisible();
 });
 
 test('the hero offers a products button and Zalo consultation', async ({ page }) => {
