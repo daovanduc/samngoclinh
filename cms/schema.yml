@@ -1,11 +1,6 @@
-# Replace this value after creating the site in Decap Turbo. See docs/deployment/decap-cms.md.
-site_url: https://samngoclinh.pages.dev
-
-backend:
-  name: turbo-github
-  turbo_site_id: ae1498f9-0a04-4336-a5bd-072e4e99cff8
-  branch: prototype/designed-section-editor
-
+# Content schema for the self-hosted admin (#47, #48).
+# Formerly the Decap CMS config: collections, fields, hints and section types are unchanged.
+# Widgets used: string, text, markdown, number, boolean, datetime, select, image, relation, list (strings / fields / types), object.
 media_folder: public/assets/images/uploads
 public_folder: /assets/images/uploads
 slug:
