@@ -11,7 +11,7 @@ const required = {
 const nonblank = (value) => typeof value === 'string' && value.trim().length > 0;
 const validSlug = (value) => typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
 
-export function validateContent({ categories, products, articles, sections, listing = [] }) {
+export function validateContent({ categories, products, articles, sections, listing = [], about = [] }) {
   const errors = [];
   for (const [kind, records] of Object.entries({ categories, products, articles })) {
     const seen = new Set();
@@ -86,6 +86,14 @@ export function validateContent({ categories, products, articles, sections, list
     }
   });
   if (sections.length === 0) errors.push('homepage sections: at least one section is required');
+  about.forEach((section, index) => {
+    const label = `about page section ${index + 1}`;
+    if (!section || !['hero', 'image_text', 'text'].includes(section.type)) errors.push(`${label}: unsupported section type "${section?.type ?? ''}"`);
+    if (!nonblank(section?.title)) errors.push(`${label}: required field "title" is missing`);
+    if (['image_text', 'text'].includes(section?.type) && !nonblank(section.body)) errors.push(`${label}: required field "body" is missing`);
+    if (['hero', 'image_text'].includes(section?.type) && nonblank(section.image) && !nonblank(section.alt)) errors.push(`${label}: required field "alt" is missing`);
+    if (section?.type === 'image_text' && !nonblank(section.image)) errors.push(`${label}: required field "image" is missing`);
+  });
   listing.forEach((section, index) => {
     const label = `products page section ${index + 1}`;
     if (!section || !['catalog', 'bestsellers'].includes(section.type)) errors.push(`${label}: unsupported section type "${section?.type ?? ''}"`);
@@ -104,14 +112,15 @@ async function recordsIn(directory, kind) {
 }
 
 export async function validateRepository(root = process.cwd()) {
-  const [categories, products, articles, page, listingPage] = await Promise.all([
+  const [categories, products, articles, page, listingPage, aboutPage] = await Promise.all([
     recordsIn(path.join(root, 'src/data/categories'), 'categories'),
     recordsIn(path.join(root, 'src/data/products'), 'products'),
     recordsIn(path.join(root, 'src/data/news'), 'articles'),
     readFile(path.join(root, 'src/data/pages/home.json'), 'utf8').then(JSON.parse),
     readFile(path.join(root, 'src/data/pages/products.json'), 'utf8').then(JSON.parse),
+    readFile(path.join(root, 'src/data/pages/about.json'), 'utf8').then(JSON.parse),
   ]);
-  return validateContent({ categories, products, articles, sections: page.sections ?? [], listing: listingPage.sections ?? [] });
+  return validateContent({ categories, products, articles, sections: page.sections ?? [], listing: listingPage.sections ?? [], about: aboutPage.sections ?? [] });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {

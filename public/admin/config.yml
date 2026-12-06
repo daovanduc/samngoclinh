@@ -264,3 +264,37 @@ collections:
                   - { label: Section title, name: title, widget: string, default: Sản phẩm bán chạy }
                   - { label: Supporting text, name: body, widget: text, required: false }
                   - { label: Products (in display order), name: products, widget: relation, collection: products, search_fields: [title], value_field: '{{slug}}', display_fields: [title], multiple: true }
+      - name: about-page
+        label: Trang Giới thiệu (/gioi-thieu)
+        file: src/data/pages/about.json
+        preview_path: /gioi-thieu/
+        fields:
+          - label: Page sections
+            name: sections
+            widget: list
+            label_singular: section
+            summary: '{{fields.title}} · {{type}}'
+            types:
+              - label: Hero
+                name: hero
+                widget: object
+                fields:
+                  - { label: Heading, name: title, widget: string }
+                  - { label: Supporting text, name: body, widget: text, required: false }
+                  - { label: Image, name: image, widget: image, required: false }
+                  - { label: Image description, name: alt, widget: string, required: false }
+              - label: Image + text
+                name: image_text
+                widget: object
+                fields:
+                  - { label: Heading, name: title, widget: string }
+                  - { label: Text, name: body, widget: text }
+                  - { label: Image, name: image, widget: image }
+                  - { label: Image description, name: alt, widget: string }
+                  - { label: Image side, name: side, widget: select, options: [{ label: Ảnh bên phải, value: right }, { label: Ảnh bên trái, value: left }], default: right }
+              - label: Text
+                name: text
+                widget: object
+                fields:
+                  - { label: Heading, name: title, widget: string }
+                  - { label: Text, name: body, widget: text }
