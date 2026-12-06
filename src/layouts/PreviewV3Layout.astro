@@ -1,0 +1,38 @@
+---
+// v3 "story" design preview (/preview/v3/): a standalone test page, not linked
+// from the site and hidden from search engines until the owner approves it.
+import '../styles/fonts.css';
+import '../styles/fonts-v3.css';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0d1a13" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  body { margin: 0; background: #0d1a13; }
+  a { color: #e8cf86; }
+  a:hover { color: #f6e3ad; }
+  img { max-width: 100%; }
+  .serif { font-family: 'Playfair Display', Georgia, serif; }
+  @supports (animation-timeline: view()) {
+    .rise { animation: v3-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    .drift { animation: v3-drift linear both; animation-timeline: view(); animation-range: cover; }
+  }
+  @keyframes v3-rise { from { opacity: 0; transform: translateY(48px); } to { opacity: 1; transform: none; } }
+  @keyframes v3-drift { from { transform: scale(1.12) translateY(-3%); } to { transform: scale(1.02) translateY(3%); } }
+  @media (prefers-reduced-motion: reduce) { .rise, .drift { animation: none; } }
+</style>

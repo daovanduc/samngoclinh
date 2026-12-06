@@ -1,0 +1,145 @@
+---
+// v3 story homepage preview (owner review, 2026-12-06). Story copy is a placeholder to be replaced with real trips.
+import PreviewV3Layout from '../../../layouts/PreviewV3Layout.astro';
+import { hotline } from '../../../data/contact';
+---
+<PreviewV3Layout title="Bản thử v3 – Hành trình Sâm Ngọc Linh | Thảo Nguyên" description="Bản thử giao diện kể chuyện: hành trình lên núi Ngọc Linh.">
+<div style="font-family:'Montserrat',system-ui,sans-serif;color:#efe7d6;background:#0d1a13;line-height:1.7;font-size:17px">
+
+<header style="position:absolute;top:0;left:0;right:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:22px clamp(20px,5vw,72px)">
+<img src="/assets/images/v2/logo-horizontal.png" alt="Thảo Nguyên – Sâm Ngọc Linh" style="height:44px;width:auto">
+<nav aria-label="Chính" style="display:flex;flex-wrap:wrap;gap:6px 28px;font-size:14px;letter-spacing:.08em;text-transform:uppercase">
+<a href="#hanh-trinh" style="color:#efe7d6;text-decoration:none">Hành trình</a>
+<a href="#chuyen-di" style="color:#efe7d6;text-decoration:none">Chuyến đi rừng</a>
+<a href="#san-pham" style="color:#efe7d6;text-decoration:none">Sản phẩm</a>
+<a href="#lien-he" style="color:#efe7d6;text-decoration:none">Liên hệ</a>
+</nav>
+</header>
+
+<section style="position:relative;min-height:860px;display:flex;align-items:flex-end;overflow:hidden">
+<img class="drift" src="/assets/images/v3/mountains.jpg" alt="Bình minh trên dãy Ngọc Linh, mây phủ các thung lũng" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,26,19,.6) 0%,rgba(13,26,19,.15) 28%,rgba(13,26,19,.55) 58%,#0d1a13 100%)"></div>
+<div style="position:relative;max-width:1180px;margin:0 auto;width:100%;box-sizing:border-box;padding:0 clamp(20px,5vw,72px) 96px">
+<p style="margin:0 0 18px;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:#e8cf86">Thảo Nguyên · Sâm Ngọc Linh</p>
+<h1 class="serif" style="margin:0;font-weight:500;font-size:clamp(44px,7vw,96px);line-height:1.04;max-width:900px">Mỗi củ sâm <em style="color:#e8cf86">là một</em> chuyến đi rừng</h1>
+<p style="margin:28px 0 0;max-width:560px;font-size:19px;color:#d9d0bd">Câu chuyện của những người lên núi Ngọc Linh ở Kon Tum, giữ từng gốc sâm dưới tán đại ngàn – và mang nó về đến tay bạn.</p>
+<a href="#hanh-trinh" style="display:inline-flex;align-items:center;gap:12px;margin-top:40px;padding:14px 26px;border:1px solid rgba(232,207,134,.6);border-radius:999px;text-decoration:none;font-size:15px;letter-spacing:.04em">Bắt đầu hành trình
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"></path></svg></a>
+</div>
+</section>
+
+<div style="background:linear-gradient(180deg,#0d1a13 0%,#2a2416 100%)">
+<section id="hanh-trinh" style="max-width:1180px;margin:0 auto;padding:140px clamp(20px,5vw,72px);display:flex;flex-wrap:wrap;gap:72px;align-items:center">
+<div class="rise" style="flex:1 1 380px;min-width:0">
+<p style="margin:0 0 14px;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:#e8cf86">Chương I · Ngọn núi · Kon Tum</p>
+<h2 class="serif" style="margin:0 0 24px;font-weight:500;font-size:clamp(34px,4vw,54px);line-height:1.12">Nơi sương mù chưa bao giờ tan hẳn</h2>
+<p style="margin:0 0 18px;color:#d9d0bd">Sâm Ngọc Linh chỉ chịu lớn ở một nơi: những sườn núi cao, ẩm và lạnh của dãy Ngọc Linh phía Kon Tum, dưới bóng cây rừng già. Ở đó, cây sâm lớn chậm – mỗi năm chỉ thêm một đốt.</p>
+<p style="margin:0;color:#d9d0bd">Chúng tôi không trồng sâm ở đồng bằng. Chúng tôi đi lên với nó.</p>
+</div>
+<figure class="rise" style="flex:1 1 440px;min-width:0;margin:0">
+<img src="/assets/images/v3/berries.jpg" alt="Chùm quả sâm Ngọc Linh chín đỏ giữa tán lá" style="width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;display:block">
+<figcaption style="margin-top:12px;font-size:13px;color:#9fa99f">Quả sâm chín đỏ – dấu hiệu cây đã đủ tuổi.</figcaption>
+</figure>
+</section>
+
+</div>
+
+<section id="chuyen-di" style="position:relative;background-color:#0a140e;background-image:repeating-radial-gradient(ellipse at 78% 18%,rgba(232,207,134,0) 0,rgba(232,207,134,0) 38px,rgba(232,207,134,.06) 39px,rgba(232,207,134,0) 40px),linear-gradient(180deg,#2a2416 0,#0a140e 260px);padding:140px clamp(20px,5vw,72px)">
+<div style="max-width:1180px;margin:0 auto">
+<div class="rise" style="max-width:720px">
+<p style="margin:0 0 14px;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:#e8cf86">Chương II · Lên rừng</p>
+<h2 class="serif" style="margin:0 0 24px;font-weight:500;font-size:clamp(34px,4vw,54px);line-height:1.12">Rời bản khi trời còn tối</h2>
+<p style="margin:0;color:#d9d0bd">Bốn giờ rưỡi sáng, ở một bản người Xơ Đăng dưới chân núi Ngọc Linh, anh Lăng đã đứng đợi ở đầu bản với chiếc gùi tre và con dao quắm. Đường lên vườn sâm không có tên trên bản đồ: chỉ là lối mòn men theo con suối, qua những đoạn dốc phải bám rễ cây mà leo. Năm tiếng đồng hồ, không ai nói nhiều. Tiếng thở, tiếng nước chảy, và thỉnh thoảng một tiếng chim lạ vọng xuống từ tán rừng.</p>
+</div>
+<div class="rise" style="margin-top:56px;position:relative;aspect-ratio:16/8;border:1px dashed rgba(232,207,134,.45);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(13,26,19,.85);text-align:center;padding:24px">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#e8cf86" stroke-width="1.4" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"></rect><path d="M8 6l1.5-2h5L16 6"></path><circle cx="12" cy="12.5" r="3.5"></circle></svg>
+<p style="margin:0;font-size:15px;color:#e8cf86">Video hoặc ảnh lớn từ chuyến đi rừng thật</p>
+<p style="margin:0;font-size:13px;color:#9fa99f">Đoàn người đi giữa rừng, sương sớm, đường mòn – quay ngang, 20–40 giây, không cần âm thanh</p>
+</div>
+<div class="rise" style="margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:rgba(232,207,134,.25);border:1px solid rgba(232,207,134,.25)">
+<div style="background:#0d1912;padding:24px"><p style="margin:0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#9fa99f">Khởi hành</p><p class="serif" style="margin:6px 0 0;font-size:26px">4:30 sáng</p></div>
+<div style="background:#0d1912;padding:24px"><p style="margin:0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#9fa99f">Độ cao</p><p class="serif" style="margin:6px 0 0;font-size:26px">1.900 m</p></div>
+<div style="background:#0d1912;padding:24px"><p style="margin:0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#9fa99f">Đường rừng</p><p class="serif" style="margin:6px 0 0;font-size:26px">5 giờ đi bộ</p></div>
+<div style="background:#0d1912;padding:24px"><p style="margin:0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#9fa99f">Người dẫn đường</p><p class="serif" style="margin:6px 0 0;font-size:26px">Anh Lăng</p></div>
+</div>
+</div>
+</section>
+
+<section aria-label="Khoảng lặng" style="position:relative;min-height:620px;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center">
+<img class="drift" src="/assets/images/v3/forest-mist.jpg" alt="Sương phủ những thung lũng rừng dưới chân núi Ngọc Linh lúc sáng sớm" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,#0a140e 0%,rgba(10,20,14,.35) 22%,rgba(10,20,14,.35) 78%,#2b2118 100%)"></div>
+<p class="serif rise" style="position:relative;margin:0;padding:0 24px;max-width:900px;font-size:clamp(30px,4.4vw,58px);line-height:1.2;font-style:italic;color:#fbf6ea">Lên đến vườn sâm thì mặt trời đã cao,<br>nhưng sương vẫn chưa tan.</p>
+</section>
+
+<div style="background:linear-gradient(180deg,#2b2118 0%,#241c14 100%)">
+<section style="max-width:1180px;margin:0 auto;padding:140px clamp(20px,5vw,72px);display:flex;flex-wrap:wrap-reverse;gap:72px;align-items:center">
+<figure class="rise" style="flex:1 1 400px;min-width:0;margin:0">
+<img src="/assets/images/v3/hands.jpg" alt="Đôi tay người giữ sâm chăm sóc luống sâm dưới tán rừng" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:4px;display:block">
+</figure>
+<div class="rise" style="flex:1 1 400px;min-width:0">
+<p style="margin:0 0 14px;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:#e8cf86">Chương III · Những đôi tay</p>
+<blockquote class="serif" style="margin:0 0 28px;font-size:clamp(28px,3.2vw,42px);line-height:1.3;font-style:italic;color:#f3ecdc">“Cây sâm nghe được bước chân người. Mình đi nhẹ, nói khẽ, thì nó mới chịu lớn.”</blockquote>
+<p style="margin:0;font-size:15px;color:#9fa99f">— Già Hơ, người giữ vườn sâm hơn ba mươi năm</p>
+<p style="margin:28px 0 0;color:#d9d0bd">Sâm không vội. Người giữ sâm cũng vậy: làm cỏ bằng tay, che nắng, giữ ẩm, chờ từng mùa hoa.</p>
+</div>
+</section>
+
+</div>
+
+<section style="background:linear-gradient(180deg,#241c14 0,#1b2b1e 220px);padding:140px 0">
+<div class="rise" style="max-width:1180px;margin:0 auto;padding:0 clamp(20px,5vw,72px) 48px">
+<p style="margin:0 0 14px;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:#e8cf86">Chương IV · Bốn mùa trong vườn sâm</p>
+<h2 class="serif" style="margin:0;font-weight:500;font-size:clamp(34px,4vw,54px);line-height:1.12">Mùa hoa chỉ đến một lần trong năm</h2>
+</div>
+<div style="max-width:1180px;margin:0 auto;padding:0 clamp(20px,5vw,72px);display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px">
+<figure class="rise" style="margin:0"><img src="/assets/images/v3/hand-flower.jpg" alt="Bàn tay nâng hoa sâm Ngọc Linh" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;display:block"><figcaption style="margin-top:18px"><span class="serif" style="display:block;color:#e8cf86;font-size:22px">Tháng 4–5</span><span style="display:block;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#efe7d6;margin-top:2px">Mùa hoa</span><span style="display:block;font-size:15px;color:#9fa99f;margin-top:10px;line-height:1.6">Hoa sâm nở một lần trong năm, xanh nhạt, nhỏ như đầu ngón tay.</span></figcaption></figure>
+<figure class="rise" style="margin:0"><img src="/assets/images/v3/leaves-hand.jpg" alt="Lá sâm xanh tốt tháng 7 đến tháng 9" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;display:block"><figcaption style="margin-top:18px"><span class="serif" style="display:block;color:#e8cf86;font-size:22px">Tháng 7–9</span><span style="display:block;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#efe7d6;margin-top:2px">Mùa lá</span><span style="display:block;font-size:15px;color:#9fa99f;margin-top:10px;line-height:1.6">Lá xanh tốt nhất – thời điểm thu hái lá từ những cây đủ tuổi.</span></figcaption></figure>
+<figure class="rise" style="margin:0"><div style="aspect-ratio:3/4;border:1px dashed rgba(232,207,134,.45);border-radius:4px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;box-sizing:border-box;color:#9fa99f;font-size:14px">Ảnh thật: quả sâm chín / thu hoạch củ</div><figcaption style="margin-top:18px"><span class="serif" style="display:block;color:#e8cf86;font-size:22px">Tháng 8–9</span><span style="display:block;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#efe7d6;margin-top:2px">Mùa quả</span><span style="display:block;font-size:15px;color:#9fa99f;margin-top:10px;line-height:1.6">Quả chín đỏ được hái cẩn thận, giữ làm hạt giống cho những luống sâm sau.</span></figcaption></figure>
+<figure class="rise" style="margin:0"><img src="/assets/images/v3/leaves-net.jpg" alt="Luống sâm dưới lưới che" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;display:block"><figcaption style="margin-top:18px"><span class="serif" style="display:block;color:#e8cf86;font-size:22px">Quanh năm</span><span style="display:block;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#efe7d6;margin-top:2px">Mùa giữ vườn</span><span style="display:block;font-size:15px;color:#9fa99f;margin-top:10px;line-height:1.6">Che nắng, giữ ẩm, làm cỏ bằng tay – việc không bao giờ ngơi.</span></figcaption></figure>
+</div>
+</section>
+
+<div style="background:linear-gradient(180deg,#1b2b1e 0,#f4efe4 120px);color:#1f2a22">
+<section id="san-pham" style="max-width:1180px;margin:0 auto;padding:140px clamp(20px,5vw,72px)">
+<div class="rise" style="max-width:680px;margin-bottom:56px">
+<p style="margin:0 0 14px;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:#7d6219">Chương V · Từ rừng đến tay bạn</p>
+<h2 class="serif" style="margin:0 0 20px;font-weight:500;font-size:clamp(34px,4vw,54px);line-height:1.12">Mỗi sản phẩm mang theo một mùa núi</h2>
+<p style="margin:0;color:#4a5249">Mỗi sản phẩm ghi rõ nó đến từ chuyến đi nào – để bạn biết sâm của mình đã lớn lên ở đâu.</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px">
+<a class="rise" href="/products/sam-day-ngoc-linh-thai-lat-100g/" style="text-decoration:none;color:#1f2a22;display:block"><img src="/assets/images/products/sam-day-ngoc-linh-thai-lat-100g-scene.jpg" alt="Sâm dây Ngọc Linh thái lát 100g" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:4px;display:block"><p style="margin:16px 0 4px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#7d6219">Từ chuyến đi tháng 9/2026</p><p class="serif" style="margin:0;font-size:24px">Sâm dây Ngọc Linh thái lát</p><p style="margin:4px 0 0;font-size:14px;color:#5c645a">Hũ thủy tinh 100g</p></a>
+<a class="rise" href="/products/sam-ngoc-linh-ngam-mat-ong-500ml/" style="text-decoration:none;color:#1f2a22;display:block"><img src="/assets/images/products/sam-ngoc-linh-ngam-mat-ong-500ml-scene.jpg" alt="Sâm Ngọc Linh ngâm mật ong 500ml" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:4px;display:block"><p style="margin:16px 0 4px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#7d6219">Từ chuyến đi tháng 8/2026</p><p class="serif" style="margin:0;font-size:24px">Sâm Ngọc Linh ngâm mật ong</p><p style="margin:4px 0 0;font-size:14px;color:#5c645a">Hũ 500ml</p></a>
+<a class="rise" href="/products/ruou-sam-ngoc-linh-500ml/" style="text-decoration:none;color:#1f2a22;display:block"><img src="/assets/images/products/ruou-sam-ngoc-linh-500ml-scene.jpg" alt="Rượu sâm Ngọc Linh 500ml" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:4px;display:block"><p style="margin:16px 0 4px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#7d6219">Chỉ giới thiệu · liên hệ</p><p class="serif" style="margin:0;font-size:24px">Rượu sâm Ngọc Linh</p><p style="margin:4px 0 0;font-size:14px;color:#5c645a">Chai 500ml</p></a>
+</div>
+<p class="rise" style="margin:48px 0 0"><a href="/products/" style="font-size:15px;letter-spacing:.04em;color:#7d6219">Xem tất cả sản phẩm →</a></p>
+</section>
+
+</div>
+
+<section style="background:#ebe4d4;color:#1f2a22;padding:140px clamp(20px,5vw,72px)">
+<div style="max-width:1180px;margin:0 auto">
+<div class="rise" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:48px">
+<div><p style="margin:0 0 14px;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:#7d6219">Nhật ký</p>
+<h2 class="serif" style="margin:0;font-weight:500;font-size:clamp(34px,4vw,54px);line-height:1.12">Những chuyến đi rừng</h2></div>
+<a href="/preview/v3/chuyen-di/" style="font-size:15px;color:#7d6219">Tất cả chuyến đi →</a>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px">
+<a class="rise" href="/preview/v3/chuyen-di/" style="text-decoration:none;color:#1f2a22;display:block;border-top:1px solid rgba(125,98,25,.35);padding-top:20px"><p style="margin:0;font-size:13px;color:#7d6219">Tháng 9/2026 · 3 ngày · 1.900 m</p><p class="serif" style="margin:10px 0 8px;font-size:26px;line-height:1.25">Ba ngày trong mùa quả chín</p><p style="margin:0;font-size:15px;color:#5c645a">Sương chưa tan thì đoàn đã tới vườn. Những chùm quả đỏ lấp ló dưới tán lá, như ai đó thắp đèn giữa rừng.</p></a>
+<a class="rise" href="/preview/v3/chuyen-di/" style="text-decoration:none;color:#1f2a22;display:block;border-top:1px solid rgba(125,98,25,.35);padding-top:20px"><p style="margin:0;font-size:13px;color:#7d6219">Tháng 8/2026 · 2 ngày · 1.800 m</p><p class="serif" style="margin:10px 0 8px;font-size:26px;line-height:1.25">Mùa lá sâm Ngọc Linh đang về</p><p style="margin:0;font-size:15px;color:#5c645a">Tháng 7 đến tháng 9 là mùa lá xanh tốt nhất – thời điểm thu hái lá từ những cây đủ tuổi.</p></a>
+<a class="rise" href="/preview/v3/chuyen-di/" style="text-decoration:none;color:#1f2a22;display:block;border-top:1px solid rgba(125,98,25,.35);padding-top:20px"><p style="margin:0;font-size:13px;color:#7d6219">Tháng 4/2026 · 2 ngày · 1.850 m</p><p class="serif" style="margin:10px 0 8px;font-size:26px;line-height:1.25">Hành trình Sâm Ngọc Linh</p><p style="margin:0;font-size:15px;color:#5c645a">Lần đầu tiên chúng tôi lên núi đúng mùa hoa. Hoa sâm nhỏ đến mức phải cúi sát mới thấy, mà cả đoàn đứng lặng rất lâu.</p></a>
+</div>
+</div>
+</section>
+
+<div style="background:#0d1a13">
+<footer id="lien-he" style="max-width:1180px;margin:0 auto;padding:120px clamp(20px,5vw,72px) 72px;text-align:center">
+<p class="serif rise" style="margin:0 auto 28px;max-width:760px;font-size:clamp(30px,3.6vw,46px);line-height:1.25">Muốn đi cùng chúng tôi một chuyến – hay chỉ hỏi về một củ sâm?</p>
+<div class="rise" style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px">
+<a href={hotline.tel} style="padding:14px 28px;background:#d9b65a;color:#10200f;border-radius:999px;text-decoration:none;font-weight:600">Gọi {hotline.display}</a>
+<a href={hotline.zalo} target="_blank" rel="noopener" style="padding:14px 28px;border:1px solid rgba(232,207,134,.6);border-radius:999px;text-decoration:none">Nhắn Zalo</a>
+</div>
+<p style="margin:72px 0 0;font-size:13px;color:#7f8a80">© Thảo Nguyên – Sâm Ngọc Linh · Sản phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.</p>
+</footer>
+</div>
+</div>
+</PreviewV3Layout>
