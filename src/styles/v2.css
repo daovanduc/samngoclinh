@@ -58,6 +58,10 @@
 }
 
 /* ===================== Base ===================== */
+*, *::before, *::after { box-sizing: border-box; }
+img { max-width: 100%; height: auto; }
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 html { scroll-padding-top: calc(var(--header-h-compact) + 16px); }
 body {
   margin: 0;
@@ -66,7 +70,7 @@ body {
   background: var(--green-900);
   line-height: 1.6;
 }
-/* Legacy CSS sets body overflow-x:hidden, which turns body into a scroller and breaks the sticky header. */
+/* clip (not hidden) so body never becomes a scroller and the sticky header keeps working. */
 html body { overflow-x: clip; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--gold-400); outline-offset: 3px; border-radius: 6px; }
@@ -75,7 +79,7 @@ a { color: inherit; }
 
 /* Fixed full-bleed forest photo, decorative and cropped, with a light overlay. */
 .page-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.page-bg img { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.05) brightness(1.02); }
+.page-bg img { width: 100%; height: 112%; object-fit: cover; will-change: transform; filter: saturate(1.05) brightness(1.02); }
 .page-bg::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(12, 40, 22, .18) 0%, rgba(12, 40, 22, .30) 50%, rgba(12, 40, 22, .45) 100%);
@@ -216,21 +220,6 @@ a { color: inherit; }
   .site-footer__logo { order: -1; margin-inline: auto; }
   .site-footer__links { justify-content: center; }
 }
-
-/* ===================== Mobile contact bar (existing ContactButtons) ===================== */
-@media (max-width: 768px) {
-  .contact-actions--bar { background: rgba(16, 48, 31, .96) !important; border-top: 1px solid rgba(212, 176, 106, .45) !important; }
-}
-
-/* ===================== Transitional page frame =====================
-   Catalog, product and news pages keep their current body markup until #29–#33.
-   They sit on an ivory card so they read correctly on the forest background. */
-.page-shell {
-  width: min(100% - 2 * var(--space), 1240px); margin: var(--space) auto calc(var(--space) * 1.5) !important;
-  padding: clamp(28px, 4vw, 56px) 0 clamp(40px, 5vw, 72px) !important; min-height: 0 !important;
-  background: var(--card) !important; color: var(--ink); border-radius: var(--radius-panel); box-shadow: var(--shadow-card);
-}
-.page-shell .breadcrumbs a { color: var(--green-700); }
 
 /* ===================== Reduced motion ===================== */
 @media (prefers-reduced-motion: reduce) {
@@ -496,4 +485,41 @@ a { color: inherit; }
 @media (max-width: 767px) {
   .about-block, .about-block.is-image-left { grid-template-columns: 1fr; }
   .about-block .about-block__image { order: -1; }
+}
+
+/* ===================== Motion layer (#34) =====================
+   Only active under html.motion (set in <head> when reduced motion is not requested). */
+@keyframes v2-rise { from { opacity: 0; transform: translateY(var(--reveal-distance)); } to { opacity: 1; transform: none; } }
+@keyframes v2-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -120% 0; } }
+@keyframes v2-glint { 0%, 78% { transform: translateX(-130%) skewX(-20deg); } 100% { transform: translateX(260%) skewX(-20deg); } }
+
+/* Scroll reveal: the section rises once; its cards follow, staggered. */
+.motion [data-reveal] { opacity: 0; transform: translateY(var(--reveal-distance)); transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
+.motion [data-reveal].is-visible { opacity: 1; transform: none; }
+.motion [data-reveal]:not(.is-visible) .v2-grid > * { opacity: 0; }
+/* fill-mode backwards: no lingering transform, so card hover still works */
+.motion [data-reveal].is-visible .v2-grid > * { animation: v2-rise var(--dur-slow) var(--ease-out) backwards; animation-delay: calc(150ms + var(--i, 0) * var(--stagger)); }
+
+/* Gold shimmer sweeps once across script titles. */
+.motion .gold-text { animation: v2-shimmer 2.4s var(--ease-soft) .3s 1 backwards; }
+
+/* Logo glint about every 8s. */
+.site-brand { position: relative; overflow: hidden; }
+.motion .site-brand::after {
+  content: ""; position: absolute; inset: 0; width: 45%; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(90deg, transparent, rgba(255, 240, 190, .55), transparent);
+  transform: translateX(-130%) skewX(-20deg); animation: v2-glint 8s var(--ease-soft) 1.5s infinite;
+}
+
+/* Gold sheen across buttons on hover. */
+.v2-btn::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 233, 160, .35) 50%, transparent 70%); transform: translateX(-100%);
+}
+.motion .v2-btn:hover::before { transform: translateX(100%); transition: transform 700ms var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal], [data-reveal] .v2-grid > * { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .gold-text, .site-brand::after { animation: none !important; }
+  .page-bg img, img[data-parallax] { transform: none !important; }
 }
