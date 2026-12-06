@@ -5,13 +5,13 @@ import { fileURLToPath } from 'node:url';
 const supportedSections = new Set(['hero', 'categories', 'featured', 'recipes', 'values', 'certificates', 'contact']);
 const required = {
   categories: ['title', 'image', 'alt', 'order'],
-  products: ['title', 'category', 'image', 'alt', 'summary', 'order'],
+  products: ['title', 'category', 'image', 'alt', 'summary', 'date', 'order'],
   articles: ['title', 'date', 'summary', 'body', 'order'],
 };
 const nonblank = (value) => typeof value === 'string' && value.trim().length > 0;
 const validSlug = (value) => typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
 
-export function validateContent({ categories, products, articles, sections }) {
+export function validateContent({ categories, products, articles, sections, listing = [] }) {
   const errors = [];
   for (const [kind, records] of Object.entries({ categories, products, articles })) {
     const seen = new Set();
@@ -27,7 +27,7 @@ export function validateContent({ categories, products, articles, sections }) {
         if (seen.has(record.slug)) errors.push(`${label}: duplicate slug "${record.slug}"`);
         seen.add(record.slug);
       }
-      if (kind === 'articles' && nonblank(record.date) && !/^\d{4}-\d{2}-\d{2}$/.test(record.date)) errors.push(`${label}: "date" must use YYYY-MM-DD`);
+      if (['articles', 'products'].includes(kind) && nonblank(record.date) && !/^\d{4}-\d{2}-\d{2}$/.test(record.date)) errors.push(`${label}: "date" must use YYYY-MM-DD`);
     }
   }
   const categorySlugs = new Set(categories.filter((record) => !record.archived).map((record) => record.slug));
@@ -67,6 +67,12 @@ export function validateContent({ categories, products, articles, sections }) {
     }
   });
   if (sections.length === 0) errors.push('homepage sections: at least one section is required');
+  listing.forEach((section, index) => {
+    const label = `products page section ${index + 1}`;
+    if (!section || !['catalog', 'bestsellers'].includes(section.type)) errors.push(`${label}: unsupported section type "${section?.type ?? ''}"`);
+    if (!nonblank(section?.title)) errors.push(`${label}: required field "title" is missing`);
+    if (section?.type === 'bestsellers') (section.products ?? []).forEach((slug) => { if (!productSlugs.has(slug)) errors.push(`${label}: unknown product "${slug}"`); });
+  });
   return errors;
 }
 
@@ -79,13 +85,14 @@ async function recordsIn(directory, kind) {
 }
 
 export async function validateRepository(root = process.cwd()) {
-  const [categories, products, articles, page] = await Promise.all([
+  const [categories, products, articles, page, listingPage] = await Promise.all([
     recordsIn(path.join(root, 'src/data/categories'), 'categories'),
     recordsIn(path.join(root, 'src/data/products'), 'products'),
     recordsIn(path.join(root, 'src/data/news'), 'articles'),
     readFile(path.join(root, 'src/data/pages/home.json'), 'utf8').then(JSON.parse),
+    readFile(path.join(root, 'src/data/pages/products.json'), 'utf8').then(JSON.parse),
   ]);
-  return validateContent({ categories, products, articles, sections: page.sections ?? [] });
+  return validateContent({ categories, products, articles, sections: page.sections ?? [], listing: listingPage.sections ?? [] });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {

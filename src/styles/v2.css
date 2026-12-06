@@ -368,3 +368,33 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .home-hero__slide img { transform: none !important; }
 }
+
+/* ===================== Catalog listing (#30) ===================== */
+.catalog-page-v2 { display: grid; gap: var(--space); padding-block: var(--space) calc(var(--space) * 1.5); }
+.catalog__title { margin-bottom: 8px; }
+.catalog__intro { margin: 0 0 8px; }
+.catalog__tabs { display: flex; gap: clamp(14px, 3vw, 44px); overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+.catalog__tabs::-webkit-scrollbar { display: none; }
+.catalog__tab {
+  position: relative; flex: none; display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--on-green); font-size: var(--fs-sm); font-weight: 600; letter-spacing: .02em; text-transform: uppercase; text-decoration: none;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .4);
+}
+.catalog__tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 2px; background: var(--gold-500); transform: scaleX(0); transition: transform var(--dur-base) var(--ease-out); }
+.catalog__tab:hover::after, .catalog__tab.is-active::after { transform: scaleX(1); }
+.catalog__tab.is-active { color: var(--gold-400); }
+.catalog__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 var(--space); }
+.v2-breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--on-green); font-size: var(--fs-sm); font-weight: 500; text-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+.v2-breadcrumbs a { color: var(--on-green); text-decoration: none; opacity: .85; }
+.v2-breadcrumbs a:hover { opacity: 1; text-decoration: underline; }
+.catalog__sort { display: flex; align-items: center; gap: 10px; font-size: var(--fs-xs); text-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+.catalog__sort select {
+  min-height: 44px; padding: 10px 40px 10px 18px; border: 0; border-radius: var(--radius-pill);
+  background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231f5a3a' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 16px center;
+  color: var(--ink); font: 500 var(--fs-sm) var(--font); appearance: none; cursor: pointer;
+}
+.catalog__grid { transition: opacity var(--dur-fast) var(--ease-soft); }
+.catalog__grid.is-swapping { opacity: 0; }
+.catalog__empty { text-align: center; }
+.section-heading--center { text-align: center; }
+.section-heading--center::after { margin-inline: auto; }

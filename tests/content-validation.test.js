@@ -4,7 +4,7 @@ import { validateContent } from '../scripts/validate-content.js';
 
 const valid = {
   categories: [{ slug: 'herbs', title: 'Herbs', image: '/herbs.jpg', alt: 'Herbs', order: 1 }],
-  products: [{ slug: 'tea-500ml', title: 'Tea', category: 'herbs', image: '/tea.jpg', alt: 'Tea', summary: '500 ml', order: 1 }],
+  products: [{ slug: 'tea-500ml', title: 'Tea', category: 'herbs', image: '/tea.jpg', alt: 'Tea', summary: '500 ml', date: '2026-10-01', order: 1 }],
   articles: [{ slug: 'story', title: 'Story', date: '2026-10-01', summary: 'Summary', body: 'Body', order: 1 }],
   sections: [{ type: 'hero', title: 'Welcome', body: 'Hello', slides: [{ image: '/hero.jpg', alt: 'Forest' }] }],
 };
@@ -42,6 +42,11 @@ describe('content validation', () => {
     assert.match(errors, /unknown product "missing-product"/);
     assert.match(errors, /certificate 1.*alt/);
     assert.doesNotMatch(errors, /"herbs"|"tea-500ml"/);
+  });
+  it('requires product dates and checks best-seller references', () => {
+    const errors = validateContent({ ...valid, products: [{ ...valid.products[0], date: '01/10/2026' }], listing: [{ type: 'bestsellers', title: 'Bán chạy', products: ['nope'] }] }).join('\n');
+    assert.match(errors, /tea-500ml.*YYYY-MM-DD/);
+    assert.match(errors, /products page section 1: unknown product "nope"/);
   });
   it('accepts recipe and value cards and rejects untitled cards', () => {
     const items = [{ icon: '⭐', title: 'Chất lượng', body: 'Chọn lọc kỹ càng' }];
