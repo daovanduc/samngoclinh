@@ -62,6 +62,14 @@ test('related products use the override list or fall back to the same category',
   }
 });
 
+test('product detail shows the category tabs and the lifestyle photo when set', async ({ page }) => {
+  const withScene = publishedProducts.find((product) => (product as { scene_image?: string }).scene_image);
+  test.skip(!withScene, 'no product with a scene image');
+  await page.goto(`/products/${withScene!.slug}/`);
+  await expect(page.getByRole('navigation', { name: 'Danh mục sản phẩm' }).locator('[aria-current="page"]')).toBeAttached();
+  await expect(page.locator('.product-detail-v2__image')).toHaveAttribute('src', (withScene as { scene_image?: string }).scene_image!);
+});
+
 test('detail stacks image first on phones and sits side by side on desktop', async ({ page }) => {
   for (const [width, stacked] of [[1280, false], [390, true]] as const) {
     await page.setViewportSize({ width, height: 900 });

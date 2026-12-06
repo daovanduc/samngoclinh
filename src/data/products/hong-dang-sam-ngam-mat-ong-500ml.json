@@ -1,14 +1,15 @@
 {
-  "title": "Hồng Đẳng Sâm ngâm mật ong 500ml",
+  "title": "Hồng Đẳng Sâm ngâm mật ong",
   "category": "hong-dang-sam",
-  "image": "/assets/images/product3.jpg",
-  "alt": "Hồng Đẳng Sâm ngâm mật ong",
+  "image": "/assets/images/products/hong-dang-sam-ngam-mat-ong-500ml.jpg",
+  "alt": "Hũ Hồng Đẳng Sâm ngâm mật ong",
   "summary": "Hũ thủy tinh 500ml",
   "date": "2026-10-12",
   "order": 3,
   "archived": false,
   "related": [
-    "sam-ngoc-linh-ngam-mat-ong-500ml",
-    "set-qua-sam-ngoc-linh-cao-cap"
+    "hong-dang-sam-ngam-ruou-1000ml",
+    "hong-dang-sam-ngam-ruou-2500ml",
+    "sam-ngoc-linh-ngam-mat-ong-500ml"
   ]
 }

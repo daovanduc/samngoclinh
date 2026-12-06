@@ -3,6 +3,7 @@ type CategoryRecord = {
   image: string;
   alt: string;
   description?: string;
+  icon?: string;
   order: number;
   archived?: boolean;
 };
@@ -11,6 +12,7 @@ type ProductRecord = {
   title: string;
   category: string;
   image: string;
+  scene_image?: string;
   alt: string;
   summary: string;
   date: string;

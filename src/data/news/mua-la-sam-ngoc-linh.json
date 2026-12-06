@@ -3,25 +3,26 @@
   "slug": "mua-la-sam-ngoc-linh",
   "date": "2026-11-20",
   "summary": "Tháng 7 đến tháng 9 là mùa lá Sâm Ngọc Linh xanh tốt nhất – thời điểm thu hái lá từ những cây sâm đủ tuổi.",
-  "image": "/assets/images/hero-background1.jpg",
-  "banner": "/assets/images/hero-background.jpg",
+  "image": "/assets/images/v2/mua-la-sam-thang-7-9.jpg",
+  "banner": "/assets/images/v2/banner-mua-la-sam.jpg",
   "blocks": [
     {
       "type": "image_text",
       "side": "right",
-      "image": "/assets/images/hero-background1.jpg",
-      "alt": "Tán lá Sâm Ngọc Linh xanh tốt vào tháng 7–9",
+      "image": "/assets/images/v2/mua-la-sam-thang-7-9.jpg",
+      "alt": "Bàn tay nâng tán lá Sâm Ngọc Linh, tháng 7–9",
       "heading": "Mùa lá Sâm Ngọc Linh đang về",
       "body": "Tháng 7 đến tháng 9, những tán lá Sâm Ngọc Linh phát triển xanh tốt và đạt hàm lượng dược chất ổn định, đây cũng là thời điểm phù hợp để thu hoạch lá từ những cây sâm đủ tuổi.\n\nMột phần lá được thu hái, phần còn lại tiếp tục được giữ trên cây để cây sâm phát triển tự nhiên."
     },
     {
       "type": "image_text",
       "side": "left",
-      "image": "/assets/images/product4.jpg",
-      "alt": "Sản phẩm sâm Ngọc Linh của Thảo Nguyên",
+      "image": "/assets/images/v2/mua-la-sam-la-tuoi.jpg",
+      "alt": "Lá Sâm Ngọc Linh tươi từ vùng trồng Ngọc Linh",
       "heading": "Lá tươi từ vùng trồng Ngọc Linh",
       "body": "Hiện Thảo Nguyên đang có lá Sâm Ngọc Linh tươi từ vùng trồng Ngọc Linh, phù hợp nhiều mục đích sử dụng.\n\nMời Anh/Chị ghé cửa hàng trải nghiệm và chọn mua nguồn lá sâm tươi đang vào mùa."
     }
   ],
-  "order": 0
+  "order": 0,
+  "banner_has_text": true
 }

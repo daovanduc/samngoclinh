@@ -3,6 +3,7 @@
 // (shared dialog), information tabs, fixed disclaimer, related products.
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import CategoryTabs from '../../components/CategoryTabs.astro';
 import { categories, products, relatedProducts } from '../../data/catalog';
 import { hotline } from '../../data/contact';
 import { productDisclaimer } from '../../data/site';
@@ -23,14 +24,15 @@ const tabs = [
   { id: 'directions', label: 'Cách dùng', body: text(product.directions), notes: text(product.usage_notes) },
 ].filter((tab) => tab.body || tab.list?.length || tab.notes);
 ---
-<SiteLayout title={`${product.title} | Thảo Nguyên`} description={product.description || `${product.title} – ${product.summary}`} image={product.image} type="product">
+<SiteLayout title={`${product.title} | Thảo Nguyên`} description={product.description || `${product.title} – ${product.summary}`} image={product.scene_image || product.image} type="product">
   <main class="shell-container product-page">
+    <CategoryTabs current={category.slug} />
     <nav class="v2-breadcrumbs" aria-label="Đường dẫn">
       <a href="/">Trang chủ</a><span aria-hidden="true">›</span><a href="/products/">Sản phẩm</a><span aria-hidden="true">›</span><a href={`/products/categories/${category.slug}/`}>{category.title}</a><span aria-hidden="true">›</span><span aria-current="page">{product.title}</span>
     </nav>
     <article class="panel panel--solid product-detail-v2">
       <div class="product-detail-v2__hero">
-        <img class="product-detail-v2__image" src={product.image} alt={product.alt} width="640" height="640" />
+        <img class="product-detail-v2__image" src={product.scene_image || product.image} alt={product.alt} width="640" height="640" />
         <div class="product-detail-v2__summary">
           <p class="product-detail-v2__category">{category.title}</p>
           <h1 class="product-detail-v2__title">{product.title}</h1>

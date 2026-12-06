@@ -8,16 +8,18 @@
       "cta_link": "/products/",
       "slides": [
         {
-          "image": "/assets/images/hero-background.jpg",
-          "alt": "Thảm rêu và tán lá dưới rừng già Ngọc Linh"
+          "image": "/assets/images/v2/hero-tinh-hoa.jpg",
+          "alt": "Bàn tay nâng chùm hoa Sâm Ngọc Linh giữa vườn sâm"
         },
         {
-          "image": "/assets/images/product2.jpg",
-          "alt": "Sâm Ngọc Linh ngâm mật ong bên hộp quà Thảo Nguyên"
+          "image": "/assets/images/v2/hero-nhung-doi-tay.jpg",
+          "alt": "Những đôi tay giữ lại nguồn sâm quý",
+          "has_text": true
         },
         {
-          "image": "/assets/images/product1.jpg",
-          "alt": "Bộ sưu tập bình sâm Ngọc Linh ngâm của Thảo Nguyên"
+          "image": "/assets/images/v2/banner-mua-la-sam.jpg",
+          "alt": "Mùa lá sâm Ngọc Linh đang về",
+          "has_text": true
         }
       ]
     },

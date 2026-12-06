@@ -9,13 +9,13 @@ test('news cards open a generated article with its date, summary, body, and retu
   await expect(page.getByRole('heading', { name: 'Nhật ký Ngọc Linh', exact: true })).toBeVisible();
   test.skip(!article, 'no published articles');
   const articlePath = `/nhat-ky/${article.slug}/`;
+  await expect(page.locator('.diary-card').filter({ hasText: article.title }).first()).toContainText(article.summary.trim());
   const articleLink = page.locator(`.diary-card a[href="${articlePath}"]`).first();
   await expect(articleLink).toBeVisible();
   await articleLink.click();
   await expect(page).toHaveURL(new RegExp(`${articlePath}$`));
   await expect(page.getByRole('heading', { level: 1, name: article.title, exact: true })).toBeVisible();
   await expect(page.locator('time')).toHaveAttribute('datetime', article.date);
-  await expect(page.getByText(article.summary.trim(), { exact: false }).first()).toBeVisible();
   await expect(page.locator('.diary-article__body')).not.toBeEmpty();
   await page.getByRole('link', { name: 'Tất cả bài viết' }).click();
   await expect(page).toHaveURL(/\/nhat-ky\/$/);

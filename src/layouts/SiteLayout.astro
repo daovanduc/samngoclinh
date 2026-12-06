@@ -9,7 +9,7 @@ import ContactDialog from '../components/ContactDialog.astro';
 import '../styles/v2.css';
 import ContactButtons from '../components/ContactButtons.astro';
 
-interface Props { title?: string; description?: string; hero?: boolean; footer?: boolean; image?: string; type?: 'website' | 'article' | 'product' }
+interface Props { title?: string; description?: string; hero?: boolean; footer?: boolean; image?: string; type?: 'website' | 'article' | 'product'; background?: 'home' | 'inner' }
 const {
   title = 'Thảo Nguyên – Sâm Ngọc Linh',
   description = 'Sâm Ngọc Linh và dược liệu quý từ núi rừng Việt Nam.',
@@ -17,6 +17,7 @@ const {
   footer = true,
   image = '/assets/images/hero-background.jpg',
   type = 'website',
+  background = 'inner',
 } = Astro.props;
 
 // Link previews for Zalo / Facebook / Messenger need absolute URLs.
@@ -51,8 +52,8 @@ const shareImage = new URL(image, site).toString();
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet" />
     <script is:inline>if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');</script>
   </head>
-  <body class:list={[hero ? 'has-hero' : 'no-hero']}>
-    <div class="page-bg" aria-hidden="true"><img src="/assets/images/hero-background.jpg" alt="" /></div>
+  <body class:list={[hero ? 'has-hero' : 'no-hero', `bg-${background}`]}>
+    <div class="page-bg" aria-hidden="true"><img src="/assets/images/v2/bg-home.jpg" alt="" /></div>
     <SiteHeader />
     <slot />
     {footer && <SiteFooter />}

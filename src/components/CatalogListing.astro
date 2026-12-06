@@ -3,6 +3,7 @@
 // category tabs (links), breadcrumb, sort select (Nổi bật / Mới nhất / Tên A–Z,
 // reflected in ?sort=), and the product grid. Without JS the editor order shows.
 import ProductCard from './ProductCard.astro';
+import CategoryTabs from './CategoryTabs.astro';
 import { categories } from '../data/catalog';
 
 interface Props {
@@ -13,14 +14,13 @@ interface Props {
 }
 const { current, title, description, items } = Astro.props;
 const categoryTitle = (slug: string) => categories.find((category) => category.slug === slug)?.title;
-const tabs = [{ href: '/products/', label: 'Tất cả sản phẩm', key: 'all' }, ...categories.map((category) => ({ href: `/products/categories/${category.slug}/`, label: category.title, key: category.slug }))];
+// Default order is "Mới nhất" (newest first, then editor order), rendered on the server so it also holds without JS.
+const newestFirst = [...items].sort((a, b) => b.date.localeCompare(a.date) || a.order - b.order);
 ---
 <section class="catalog" aria-labelledby="catalog-title">
-  <h1 class="section-heading catalog__title" id="catalog-title">{title}</h1>
+  <h1 class="sr-only" id="catalog-title">{title}</h1>
+  <CategoryTabs current={current} />
   {description && <p class="section-description catalog__intro">{description}</p>}
-  <nav class="catalog__tabs" aria-label="Danh mục sản phẩm">
-    {tabs.map((tab) => <a class:list={['catalog__tab', tab.key === current && 'is-active']} href={tab.href} aria-current={tab.key === current ? 'page' : undefined}>{tab.label}</a>)}
-  </nav>
   <div class="catalog__toolbar">
     <nav class="v2-breadcrumbs" aria-label="Đường dẫn">
       <a href="/">Trang chủ</a><span aria-hidden="true">›</span>
@@ -31,15 +31,15 @@ const tabs = [{ href: '/products/', label: 'Tất cả sản phẩm', key: 'all'
     {items.length > 1 && (
       <label class="catalog__sort">Sắp xếp theo:
         <select id="catalogSort" name="sort">
-          <option value="featured">Nổi bật</option>
           <option value="newest">Mới nhất</option>
+          <option value="featured">Nổi bật</option>
           <option value="name">Tên A–Z</option>
         </select>
       </label>
     )}
   </div>
   {items.length > 0
-    ? <div class="v2-grid catalog__grid" id="catalogGrid">{items.map((product) => <ProductCard product={product} meta={categoryTitle(product.category)} />)}</div>
+    ? <div class="v2-grid catalog__grid" id="catalogGrid">{newestFirst.map((product) => <ProductCard product={product} meta={categoryTitle(product.category)} />)}</div>
     : <p class="panel catalog__empty">Sản phẩm của danh mục này sẽ được cập nhật trong thời gian tới.</p>}
 </section>
 <script>
@@ -59,11 +59,11 @@ const tabs = [{ href: '/products/', label: 'Tất cả sản phẩm', key: 'all'
     if (animate && !reduce.matches) { grid.classList.add('is-swapping'); window.setTimeout(swap, 180); } else swap();
   };
   if (select && grid) {
-    const initial = new URLSearchParams(location.search).get('sort') || 'featured';
+    const initial = new URLSearchParams(location.search).get('sort') || 'newest';
     if (comparators[initial]) { select.value = initial; apply(initial, false); }
     select.addEventListener('change', () => {
       const url = new URL(location.href);
-      if (select.value === 'featured') url.searchParams.delete('sort'); else url.searchParams.set('sort', select.value);
+      if (select.value === 'newest') url.searchParams.delete('sort'); else url.searchParams.set('sort', select.value);
       history.replaceState(null, '', url);
       apply(select.value, true);
     });

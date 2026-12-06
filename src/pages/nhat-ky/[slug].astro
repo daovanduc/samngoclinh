@@ -18,14 +18,15 @@ const paragraphs = (text: string) => text.split(/\n\s*\n/).map((part) => part.tr
     </nav>
     <article class="diary-article">
       <header class="diary-article__banner">
-        <img src={banner} alt="" width="1440" height="640" data-parallax />
-        <div class="diary-article__heading">
-          <h1 class="diary-article__title gold-text">{article.title}</h1>
-          <time class="diary-article__date" datetime={article.date}>{formatArticleDate(article.date)}</time>
-        </div>
+        {article.banner_has_text
+          ? <img class="diary-article__banner-full" src={banner} alt="" width="1200" height="600" />
+          : <img src={banner} alt="" width="1440" height="640" data-parallax />}
+        {article.banner_has_text
+          ? <h1 class="sr-only">{article.title}</h1>
+          : <div class="diary-article__heading"><h1 class="diary-article__title gold-text">{article.title}</h1></div>}
       </header>
       <div class="diary-article__body">
-        <p class="diary-article__summary">{article.summary}</p>
+        <time class="diary-article__date" datetime={article.date}>{formatArticleDate(article.date)}</time>
         {article.blocks.map((block) => {
           if (block.type === 'text') return <div class="diary-block diary-block--text" data-block="text">{paragraphs(block.body).map((p) => <p>{p}</p>)}</div>;
           if (block.type === 'image_text') return (

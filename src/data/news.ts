@@ -14,6 +14,7 @@ type NewsRecord = {
   body?: string;
   image?: string;
   banner?: string;
+  banner_has_text?: boolean;
   order: number;
   archived?: boolean;
 };
